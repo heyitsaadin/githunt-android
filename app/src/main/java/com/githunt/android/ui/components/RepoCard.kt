@@ -793,7 +793,6 @@ private fun RepoImageCarousel(
                 ImageRequest.Builder(context)
                     .data(proxiedImageUrl(url))
                     .decoderFactory(SvgDecoder.Factory())
-                    .crossfade(350)
                     .build()
             }
             ShimmerImage(
