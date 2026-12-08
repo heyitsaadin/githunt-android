@@ -477,7 +477,10 @@ private fun RailIcon(repo: RepoItem) {
         val avatar = repo.avatarUrl
         if (avatar != null) {
             val request = remember(avatar) {
-                ImageRequest.Builder(context).data(proxiedImageUrl(avatar)).crossfade(250).build()
+                ImageRequest.Builder(context)
+                    .data(proxiedImageUrl(avatar, RAIL_AVATAR_WIDTH))
+                    .crossfade(250)
+                    .build()
             }
             ShimmerImage(
                 model = request,
