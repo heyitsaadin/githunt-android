@@ -209,17 +209,10 @@ fun FeedScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                if (iosChrome) {
-                    com.githunt.android.ui.components.IosWordmarkPill()
-                } else {
-                    Wordmark(size = 26.sp)
-                }
+                Wordmark(size = 26.sp)
                 IconButton(
                     onClick = { menuExpanded = true },
-                    // Same 40.dp size either way, so the expanding menu still lands on top of it.
-                    modifier = Modifier
-                        .size(MenuButtonSize)
-                        .then(if (iosChrome) Modifier.iosCircleButton() else Modifier),
+                    modifier = Modifier.size(MenuButtonSize),
                 ) {
                     Canvas(Modifier.size(width = 22.dp, height = 18.dp)) {
                         val stroke = 2.dp.toPx()
