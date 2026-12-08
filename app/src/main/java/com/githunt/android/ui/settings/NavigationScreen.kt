@@ -161,6 +161,7 @@ private fun NavStylePreview(style: NavStyle) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center,
             ) {
                 Row(
                     modifier = Modifier
