@@ -75,7 +75,11 @@ class AppContainer(context: Context) {
         cookieJar,
         json,
         // Stop notifications for this phone while the session can still authenticate the call.
-        beforeLogout = { devicePush.onSignedOut() },
+        beforeLogout = {
+            // Another account must never see this one's cached collections.
+            clipsRepository.clearCache()
+            devicePush.onSignedOut()
+        },
     )
 
     val googleSignIn = GoogleSignIn(BuildConfig.GOOGLE_WEB_CLIENT_ID)

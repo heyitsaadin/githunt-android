@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -77,7 +78,8 @@ fun SaveToCollectionSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
 
-    var collections by remember { mutableStateOf<List<RepoCollection>?>(null) }
+    // Shown instantly from the cache; the effect below refreshes it in the background.
+    val cached by repository.cachedCollections.collectAsState()
     var loadError by remember { mutableStateOf<String?>(null) }
     var reloadTick by remember { mutableIntStateOf(0) }
 
@@ -89,9 +91,10 @@ fun SaveToCollectionSheet(
 
     LaunchedEffect(repository, reloadTick) {
         loadError = null
-        when (val result = repository.collections()) {
-            is ApiResult.Ok -> collections = result.value
-            is ApiResult.Err -> loadError = result.message
+        val result = repository.refreshCollections()
+        // A failed refresh only matters if there's nothing cached to show.
+        if (result is ApiResult.Err && repository.cachedCollections.value == null) {
+            loadError = result.message
         }
     }
 
@@ -133,7 +136,7 @@ fun SaveToCollectionSheet(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp),
             ) {
-                val list = collections
+                val list = cached
                 val error = loadError
                 when {
                     error != null -> Column(

@@ -5,6 +5,9 @@ import com.githunt.android.data.feed.text
 import com.githunt.android.data.feed.toRepoItemOrNull
 import com.githunt.android.data.net.ApiResult
 import com.githunt.android.data.net.apiCall
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -17,6 +20,23 @@ class ClipsRepository(
     private val api: ClipsApi,
     private val json: Json,
 ) {
+
+    private val _cache = MutableStateFlow<List<RepoCollection>?>(null)
+
+    /** Last known collections (null until the first load), so the save sheet can open instantly. */
+    val cachedCollections: StateFlow<List<RepoCollection>?> = _cache.asStateFlow()
+
+    /** Fetches the collections from the server and updates [cachedCollections] on success. */
+    suspend fun refreshCollections(): ApiResult<List<RepoCollection>> {
+        val result = collections()
+        if (result is ApiResult.Ok) _cache.value = result.value
+        return result
+    }
+
+    /** Forget the cached collections, e.g. when the signed-in account changes. */
+    fun clearCache() {
+        _cache.value = null
+    }
 
     /** Which of [names] the signed-in person has clipped. */
     suspend fun clippedAmong(names: List<String>): ApiResult<Set<String>> {
@@ -89,14 +109,20 @@ class ClipsRepository(
 
     suspend fun createCollection(name: String): ApiResult<RepoCollection> =
         when (val result = apiCall(json) { api.createCollection(CreateCollectionRequest(name.trim())) }) {
-            is ApiResult.Ok -> result.value.collection?.toCollection()?.let { ApiResult.Ok(it) }
+            is ApiResult.Ok -> result.value.collection?.toCollection()?.let { created ->
+                _cache.value = _cache.value?.plus(created)
+                ApiResult.Ok(created)
+            }
                 ?: ApiResult.Err("GitHunt sent something unexpected. Please try again.", ApiResult.Kind.Server)
             is ApiResult.Err -> result
         }
 
     suspend fun deleteCollection(id: String): ApiResult<Unit> =
         when (val result = apiCall(json) { api.deleteCollection(id) }) {
-            is ApiResult.Ok -> ApiResult.Ok(Unit)
+            is ApiResult.Ok -> {
+                _cache.value = _cache.value?.filter { it.id != id }
+                ApiResult.Ok(Unit)
+            }
             is ApiResult.Err -> result
         }
 }
