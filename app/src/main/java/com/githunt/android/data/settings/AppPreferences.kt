@@ -101,6 +101,11 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         return ThemeMode.values().firstOrNull { it.name == saved } ?: ThemeMode.System
     }
 
+    private fun readNavStyle(): NavStyle {
+        val saved = store.getString(KEY_NAV_STYLE, null)
+        return NavStyle.values().firstOrNull { it.name == saved } ?: NavStyle.Classic
+    }
+
     private fun readLanguage(): String {
         val saved = store.getString(KEY_LANGUAGE, null)
         return if (saved != null && TranslationLanguages.all.any { it.code == saved }) saved else "en"
