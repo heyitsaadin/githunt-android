@@ -89,7 +89,6 @@ import com.githunt.android.ui.components.RepoCard
 import com.githunt.android.ui.components.RepoCardSkeleton
 import com.githunt.android.ui.components.ScrollBarsState
 import com.githunt.android.ui.components.Wordmark
-import com.githunt.android.ui.components.iosCircleButton
 import com.githunt.android.ui.components.rememberClipState
 import com.githunt.android.ui.components.rememberScrollBarsState
 import java.util.Locale
