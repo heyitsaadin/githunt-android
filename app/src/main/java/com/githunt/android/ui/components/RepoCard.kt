@@ -673,7 +673,6 @@ internal fun proxiedImageUrl(src: String, width: Int? = null): String {
  * not allow, and SVGs, are not resized and load as they always did.
  */
 internal const val CARD_THUMB_WIDTH = 800
-internal const val AVATAR_THUMB_WIDTH = 120
 
 // The picture area is always this shape (16:9), for every slide of every card. It is fixed on
 // purpose: sizing the box from each image's own dimensions made the card re-measure (and the feed
