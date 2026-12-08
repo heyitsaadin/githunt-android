@@ -875,7 +875,6 @@ fun RepoAvatar(url: String?, size: Dp = 36.dp) {
             val request = remember(url) {
                 ImageRequest.Builder(context)
                     .data(proxiedImageUrl(url))
-                    .crossfade(250)
                     .build()
             }
             ShimmerImage(
