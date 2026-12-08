@@ -314,11 +314,16 @@ private fun TabsWithDock(
 ) {
     if (overlay) {
         val inset = IosNavOverlayHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        // The page is drawn into a layer as well as to the screen, so the glass bar can draw a
+        // blurred copy of whatever is underneath it.
+        val backdrop = rememberGlassBackdrop()
         Box(modifier = modifier) {
             CompositionLocalProvider(LocalNavOverlayInset provides inset) {
-                content(Modifier.fillMaxSize())
+                content(Modifier.fillMaxSize().glassSource(backdrop))
             }
-            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { dock() }
+            CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
+                Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { dock() }
+            }
         }
     } else {
         Column(modifier = modifier) {
