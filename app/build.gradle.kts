@@ -183,6 +183,11 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
+    // Installs the baseline profiles bundled with Compose and other AndroidX libraries on first
+    // launch, so a sideloaded (Obtainium) install gets the same pre-compiled hot paths as a Play
+    // install. Makes scrolling and startup smoother in the release build.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+
     // Background check for new notifications (runs about every 15 minutes)
     implementation("androidx.work:work-runtime-ktx:2.9.1")
 
