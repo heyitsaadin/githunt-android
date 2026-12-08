@@ -810,8 +810,13 @@ private fun RepoImageCarousel(
                 return@HorizontalPager
             }
             val request = remember(url) {
+                // The card only needs a small picture. The full-size original is fetched when the
+                // preview opens; the explicit memory-cache key lets the preview show this
+                // thumbnail instantly as its placeholder.
+                val thumb = proxiedImageUrl(url, CARD_THUMB_WIDTH)
                 ImageRequest.Builder(context)
-                    .data(proxiedImageUrl(url))
+                    .data(thumb)
+                    .memoryCacheKey(thumb)
                     .decoderFactory(SvgDecoder.Factory())
                     .build()
             }
