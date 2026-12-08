@@ -13,6 +13,12 @@ enum class ThemeMode(val label: String, val short: String) {
     Amoled("Pure black", "Black"),
 }
 
+/** Which bottom bar the signed-in app uses. [description] is the line shown in Settings. */
+enum class NavStyle(val label: String, val description: String) {
+    Classic("Classic", "Full-width bar with a sliding pill behind the active tab."),
+    Ios("iOS", "A floating rounded bar with icon and label, in a plain solid colour."),
+}
+
 data class TranslationLanguage(val code: String, val label: String)
 
 /** Same list as the website's LanguageProvider. */
