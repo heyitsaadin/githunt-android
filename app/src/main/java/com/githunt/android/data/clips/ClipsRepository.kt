@@ -109,7 +109,10 @@ class ClipsRepository(
 
     suspend fun createCollection(name: String): ApiResult<RepoCollection> =
         when (val result = apiCall(json) { api.createCollection(CreateCollectionRequest(name.trim())) }) {
-            is ApiResult.Ok -> result.value.collection?.toCollection()?.let { ApiResult.Ok(it) }
+            is ApiResult.Ok -> result.value.collection?.toCollection()?.let { created ->
+                _cache.value = _cache.value?.plus(created)
+                ApiResult.Ok(created)
+            }
                 ?: ApiResult.Err("GitHunt sent something unexpected. Please try again.", ApiResult.Kind.Server)
             is ApiResult.Err -> result
         }
