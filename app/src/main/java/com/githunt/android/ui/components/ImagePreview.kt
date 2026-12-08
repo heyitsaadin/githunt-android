@@ -352,8 +352,11 @@ private fun ZoomableImage(
         }
     }
 
+    // Full-size original (no width). The card's thumbnail is already in Coil's memory cache under
+    // this key, so it shows instantly while the original downloads, then cross-fades to it.
     val request = remember(url) {
         ImageRequest.Builder(context).data(proxiedImageUrl(url))
+            .placeholderMemoryCacheKey(proxiedImageUrl(url, CARD_THUMB_WIDTH))
             .decoderFactory(SvgDecoder.Factory()).crossfade(220).build()
     }
 
