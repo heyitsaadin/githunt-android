@@ -42,6 +42,11 @@ class ClipState(
     /** False when the app container isn't available (previews, tests): then cards show no clip UI. */
     val enabled: Boolean get() = clips != null
 
+    init {
+        // Warm the collections cache so "Save to collection" can open with the list already there.
+        clips?.let { repository -> scope.launch { repository.refreshCollections() } }
+    }
+
     fun isClipped(fullName: String): Boolean = fullName in clipped
 
     /** Asks the server which of [items] are clipped, so the cards show the right state. */
