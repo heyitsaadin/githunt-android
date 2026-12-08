@@ -123,8 +123,12 @@ fun rememberClipState(userId: Long): ClipState {
         (context.applicationContext as? GitHuntApp)?.container?.clipsRepository
     }
     return remember(repository, userId) {
+        // The "Saved" toast now shows before the server answers, so if the save fails its error
+        // must replace it right away rather than wait in the toast queue behind it.
+        var current: Toast? = null
         ClipState(repository, scope) { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            current?.cancel()
+            current = Toast.makeText(context, message, Toast.LENGTH_SHORT).also { it.show() }
         }
     }
 }
