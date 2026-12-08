@@ -117,6 +117,7 @@ fun MainScaffold(
     var settingsRoute by rememberSaveable { mutableStateOf<String?>(null) }
     var quickPage by rememberSaveable { mutableStateOf<String?>(null) }
     val themeMode by settingsViewModel.prefs.theme.collectAsState()
+    val navStyle by settingsViewModel.prefs.navStyle.collectAsState()
     val darkTheme = when (themeMode) {
         ThemeMode.System -> isSystemInDarkTheme()
         ThemeMode.Light -> false
