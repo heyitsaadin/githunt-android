@@ -684,9 +684,9 @@ private const val RESUME_AFTER_INTERACTION_MS = 8000L
 /**
  * The card's README picture area: the website's ImageCarousel.
  *
- * - Every picture is shown whole, never cropped or stretched, and the area takes the picture's own
- *   shape (width / height), so the card is exactly as tall as the image needs. Very tall or very
- *   wide pictures are limited to [MIN_IMAGE_RATIO]..[MAX_IMAGE_RATIO] and fit inside it.
+ * - Every picture is shown whole, never cropped or stretched, inside a fixed [CAROUSEL_IMAGE_RATIO]
+ *   (16:9) box, so every card has the same, constant image height and nothing re-lays out when an
+ *   image loads. Pictures of another shape fit inside it with a little empty space.
  * - Tapping a picture opens a full-screen preview (swipe, pinch to zoom); GitHub opens from there.
  * - One image: just the picture. Several: swipe sideways, with a small dot pager pill at the
  *   bottom (the active dot stretches into a bar).
