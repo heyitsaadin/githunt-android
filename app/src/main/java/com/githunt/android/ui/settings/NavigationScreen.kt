@@ -164,7 +164,7 @@ private fun NavStylePreview(style: NavStyle) {
             ) {
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .width(216.dp)
                         .height(54.dp)
                         .clip(CircleShape)
                         .background(scheme.surface)
