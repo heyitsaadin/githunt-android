@@ -639,6 +639,9 @@ private sealed interface FeedRow {
 // Start loading the next page when this many list rows (the footer counts as one) are left below.
 private const val PREFETCH_ITEMS_LEFT = 4
 
+// A rail starts loading when it is this many feed rows below the last card on screen.
+private const val RAIL_PREFETCH_ROWS = 14
+
 private const val RAIL_MIN_GAP = 9
 private const val RAIL_MAX_GAP = 16
 
