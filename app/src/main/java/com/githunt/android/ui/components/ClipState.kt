@@ -76,13 +76,12 @@ class ClipState(
         if (!busy.add(name)) return
         val wasClipped = name in clipped
         clipped = if (wasClipped) clipped - name else clipped + name
+        if (!wasClipped) onMessage("Clipped. Find it on your profile.")
         scope.launch {
             val result = if (wasClipped) repository.remove(name) else repository.add(item)
             if (result is ApiResult.Err) {
                 clipped = if (wasClipped) clipped + name else clipped - name
                 onMessage(result.message)
-            } else if (!wasClipped) {
-                onMessage("Clipped. Find it on your profile.")
             }
             busy.remove(name)
             if (result !is ApiResult.Err) repository.refreshCollections()
@@ -99,13 +98,14 @@ class ClipState(
         if (!busy.add(name)) return
         val wasClipped = name in clipped
         clipped = clipped + name
+        // Optimistic, like the bookmark itself: tell the person now, not when the server answers.
+        // If the save fails, the error below replaces this message.
+        onMessage("Saved to ${collection.name}")
         scope.launch {
             val result = repository.add(item, collection.id)
             if (result is ApiResult.Err) {
                 clipped = if (wasClipped) clipped + name else clipped - name
                 onMessage(result.message)
-            } else {
-                onMessage("Saved to ${collection.name}")
             }
             busy.remove(name)
             // Repo counts and covers changed, so refresh the cache quietly.
@@ -123,8 +123,12 @@ fun rememberClipState(userId: Long): ClipState {
         (context.applicationContext as? GitHuntApp)?.container?.clipsRepository
     }
     return remember(repository, userId) {
+        // The "Saved" toast now shows before the server answers, so if the save fails its error
+        // must replace it right away rather than wait in the toast queue behind it.
+        var current: Toast? = null
         ClipState(repository, scope) { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            current?.cancel()
+            current = Toast.makeText(context, message, Toast.LENGTH_SHORT).also { it.show() }
         }
     }
 }

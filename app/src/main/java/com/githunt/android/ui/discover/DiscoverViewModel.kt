@@ -192,7 +192,11 @@ class DiscoverViewModel(
         val name = item.fullName
         val wasClipped = name in _state.value.clipped
         _state.update {
-            it.copy(clipped = if (wasClipped) it.clipped - name else it.clipped + name)
+            it.copy(
+                clipped = if (wasClipped) it.clipped - name else it.clipped + name,
+                // Optimistic: tell the person now. A failure below replaces this message.
+                message = if (wasClipped) it.message else "Clipped. Find it on your profile.",
+            )
         }
         viewModelScope.launch {
             val result = if (wasClipped) clips.remove(name) else clips.add(item)
@@ -203,8 +207,6 @@ class DiscoverViewModel(
                         message = result.message,
                     )
                 }
-            } else if (!wasClipped) {
-                _state.update { it.copy(message = "Clipped. Find it on your profile.") }
             }
         }
     }
@@ -216,7 +218,8 @@ class DiscoverViewModel(
     fun clipInto(item: RepoItem, collection: RepoCollection) {
         val name = item.fullName
         val wasClipped = name in _state.value.clipped
-        _state.update { it.copy(clipped = it.clipped + name) }
+        // Optimistic: tell the person now. A failure below replaces this message.
+        _state.update { it.copy(clipped = it.clipped + name, message = "Saved to ${collection.name}") }
         viewModelScope.launch {
             val result = clips.add(item, collection.id)
             if (result is ApiResult.Err) {
@@ -226,8 +229,6 @@ class DiscoverViewModel(
                         message = result.message,
                     )
                 }
-            } else {
-                _state.update { it.copy(message = "Saved to ${collection.name}") }
             }
         }
     }
