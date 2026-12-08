@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
@@ -49,6 +50,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import coil.request.ImageRequest
+import com.githunt.android.R
 import com.githunt.android.ui.theme.LocalGhMono
 
 private fun openExternally(context: Context, url: String) {
@@ -188,6 +190,19 @@ private fun YouTubeWebPlayer(id: String, onFailed: () -> Unit, modifier: Modifie
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                     if (request.isForMainFrame) onFailed()
                 }
+
+                override fun onPageFinished(view: WebView, url: String?) {
+                    // "Video unavailable", error 153 and the like are drawn by the embed page itself,
+                    // so onReceivedError never fires for them and the card just sits there. Look for
+                    // the player's error box a moment later and fall back to "open in YouTube".
+                    view.postDelayed({
+                        if (!view.isAttachedToWindow) return@postDelayed
+                        view.evaluateJavascript(
+                            "(function(){var e=document.querySelector('.ytp-error');" +
+                                "return !!(e&&e.offsetHeight>0);})()",
+                        ) { result -> if (result == "true") onFailed() }
+                    }, 3000)
+                }
             }
             // YouTube wants an app identity on embeds from Android; the Referer provides it.
             loadUrl(
@@ -312,9 +327,8 @@ private fun ExoVideo(url: String, onError: () -> Unit, modifier: Modifier) {
 
     AndroidView(
         factory = { ctx ->
-            PlayerView(ctx).apply {
+            (LayoutInflater.from(ctx).inflate(R.layout.readme_player_view, null) as PlayerView).apply {
                 this.player = player
-                useController = true
             }
         },
         modifier = modifier,

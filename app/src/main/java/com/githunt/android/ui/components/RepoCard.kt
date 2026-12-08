@@ -662,7 +662,10 @@ private val ProxyHosts = setOf(
 internal fun proxiedImageUrl(src: String, width: Int? = null): String {
     val host = runCatching { Uri.parse(src).host }.getOrNull()
     if (host == null || host !in ProxyHosts) return src
-    val w = if (width != null) "&w=$width" else ""
+    // The proxy turns anything it resizes into a still WebP (GIFs become their first frame), so a
+    // GIF asked for at a width would freeze. GIFs go through whole so they keep animating.
+    val keepsAnimation = Uri.parse(src).path.orEmpty().endsWith(".gif", ignoreCase = true)
+    val w = if (width != null && !keepsAnimation) "&w=$width" else ""
     return "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/img-proxy?src=${Uri.encode(src)}$w"
 }
 
