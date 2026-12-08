@@ -76,6 +76,7 @@ class ClipState(
         if (!busy.add(name)) return
         val wasClipped = name in clipped
         clipped = if (wasClipped) clipped - name else clipped + name
+        if (!wasClipped) onMessage("Clipped. Find it on your profile.")
         scope.launch {
             val result = if (wasClipped) repository.remove(name) else repository.add(item)
             if (result is ApiResult.Err) {
