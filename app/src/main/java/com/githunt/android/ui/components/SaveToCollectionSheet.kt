@@ -90,9 +90,10 @@ fun SaveToCollectionSheet(
 
     LaunchedEffect(repository, reloadTick) {
         loadError = null
-        when (val result = repository.collections()) {
-            is ApiResult.Ok -> collections = result.value
-            is ApiResult.Err -> loadError = result.message
+        val result = repository.refreshCollections()
+        // A failed refresh only matters if there's nothing cached to show.
+        if (result is ApiResult.Err && repository.cachedCollections.value == null) {
+            loadError = result.message
         }
     }
 
