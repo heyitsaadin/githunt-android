@@ -11,7 +11,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.githunt.android.ui.theme.GhMotion
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,7 +48,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -667,19 +665,15 @@ internal fun proxiedImageUrl(src: String): String {
     return "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/img-proxy?src=${Uri.encode(src)}"
 }
 
-// Shape of the picture area before a picture has loaded, and the limits it is kept within after:
-// at most 1/0.6 (about 1.7x) as tall as wide, and at most 3x as wide as tall. A picture outside
-// that range still shows whole, it just has a little empty space beside or above it.
-private const val DEFAULT_IMAGE_RATIO = 16f / 9f
+// The picture area is always this shape (16:9), for every slide of every card. It is fixed on
+// purpose: sizing the box from each image's own dimensions made the card re-measure (and the feed
+// re-layout) when an image finished loading and again on every frame of the height animation,
+// which caused scroll lag and jumps. Pictures that are not 16:9 are shown whole with
+// ContentScale.Fit, with a little empty space beside or above them.
+private const val CAROUSEL_IMAGE_RATIO = 16f / 9f
 
 // A YouTube slide is the key "yt:<id>" in the carousel's slide list; a real picture url never starts with it.
-// Videos are always a 16:9 player, so they use DEFAULT_IMAGE_RATIO.
 private const val VIDEO_KEY_PREFIX = "yt:"
-private const val MIN_IMAGE_RATIO = 0.6f
-private const val MAX_IMAGE_RATIO = 3f
-
-/** Picture url -> width / height, for the whole session. Only touched from the main thread. */
-private val ImageRatioCache = HashMap<String, Float>()
 
 // A calmer slide interval, with a longer pause after direct touch so browsing never feels rushed.
 private const val AUTOPLAY_INTERVAL_MS = 5000L
@@ -688,9 +682,9 @@ private const val RESUME_AFTER_INTERACTION_MS = 8000L
 /**
  * The card's README picture area: the website's ImageCarousel.
  *
- * - Every picture is shown whole, never cropped or stretched, and the area takes the picture's own
- *   shape (width / height), so the card is exactly as tall as the image needs. Very tall or very
- *   wide pictures are limited to [MIN_IMAGE_RATIO]..[MAX_IMAGE_RATIO] and fit inside it.
+ * - Every picture is shown whole, never cropped or stretched, inside a fixed [CAROUSEL_IMAGE_RATIO]
+ *   (16:9) box, so every card has the same, constant image height and nothing re-lays out when an
+ *   image loads. Pictures of another shape fit inside it with a little empty space.
  * - Tapping a picture opens a full-screen preview (swipe, pinch to zoom); GitHub opens from there.
  * - One image: just the picture. Several: swipe sideways, with a small dot pager pill at the
  *   bottom (the active dot stretches into a bar).
@@ -720,25 +714,6 @@ private fun RepoImageCarousel(
     // Videos lead the carousel (a trailer is the headline), like the website.
     val slides = remember(videoIds, imageSlides) { videoIds.map { VIDEO_KEY_PREFIX + it } + imageSlides }
     val pagerState = rememberPagerState(pageCount = { slides.size })
-
-    // Each picture's own width / height, learned as it loads. Also kept for the whole session,
-    // so a card scrolled back into view starts at the right height instead of jumping again.
-    val ratios = remember(images) {
-        mutableStateMapOf<String, Float>().apply {
-            images.forEach { url -> ImageRatioCache[url]?.let { put(url, it) } }
-        }
-    }
-    val currentUrl = slides.getOrNull(pagerState.currentPage)
-    val targetRatio = (
-        currentUrl?.let { if (it.startsWith(VIDEO_KEY_PREFIX)) DEFAULT_IMAGE_RATIO else ratios[it] }
-            ?: DEFAULT_IMAGE_RATIO
-        )
-        .coerceIn(MIN_IMAGE_RATIO, MAX_IMAGE_RATIO)
-    val boxRatio by animateFloatAsState(
-        targetValue = targetRatio,
-        animationSpec = tween(durationMillis = 250),
-        label = "carousel-ratio",
-    )
 
     // Index of the picture open in the full-screen preview, or null when it is closed.
     var previewIndex by remember { mutableStateOf<Int?>(null) }
@@ -785,7 +760,7 @@ private fun RepoImageCarousel(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(boxRatio)
+            .aspectRatio(CAROUSEL_IMAGE_RATIO)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
             .then(touchPauseModifier)
             .onGloballyPositioned { coordinates ->
@@ -827,11 +802,6 @@ private fun RepoImageCarousel(
                 // Fit, not Crop: the whole picture is always visible.
                 contentScale = ContentScale.Fit,
                 onFailed = { failed = failed + url },
-                onLoaded = { width, height ->
-                    val ratio = width / height
-                    ImageRatioCache[url] = ratio
-                    ratios[url] = ratio
-                },
                 modifier = Modifier
                     .fillMaxSize()
                     .clickable {
