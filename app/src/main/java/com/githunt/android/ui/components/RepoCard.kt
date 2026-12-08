@@ -762,7 +762,7 @@ private fun RepoImageCarousel(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(boxRatio)
+            .aspectRatio(CAROUSEL_IMAGE_RATIO)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
             .then(touchPauseModifier)
             .onGloballyPositioned { coordinates ->
