@@ -74,40 +74,6 @@ val IosNavOverlayHeight = IosBarHeight + IosBarMargin * 2
 val LocalNavOverlayInset = compositionLocalOf { 0.dp }
 
 /**
- * True while the iOS navigation style is on. The top bars read it to switch to the iOS look: the
- * wordmark in a rounded pill and the menu / search buttons in circles, on the plain page background.
- */
-val LocalIosChrome = compositionLocalOf { false }
-
-/** The GitHunt wordmark in a rounded (squircle-style) pill, for the iOS top bar. */
-@Composable
-fun IosWordmarkPill(modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(22.dp)
-    Box(
-        modifier = modifier
-            .height(40.dp)
-            .clip(shape)
-            .background(scheme.surface)
-            .border(1.dp, scheme.outline.copy(alpha = 0.7f), shape)
-            .padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Wordmark(size = 22.sp)
-    }
-}
-
-/** Circle fill and thin outline for a round top-bar button in the iOS style. */
-@Composable
-fun Modifier.iosCircleButton(): Modifier {
-    val scheme = MaterialTheme.colorScheme
-    return this
-        .clip(CircleShape)
-        .background(scheme.surface)
-        .border(1.dp, scheme.outline.copy(alpha = 0.7f), CircleShape)
-}
-
-/**
  * The iOS-style bottom bar: one compact, fully rounded bar floating at the bottom of the screen,
  * icon over label, with a soft rounded highlight behind the active tab that slides between tabs.
  *
