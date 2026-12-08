@@ -804,11 +804,6 @@ private fun RepoImageCarousel(
                 // Fit, not Crop: the whole picture is always visible.
                 contentScale = ContentScale.Fit,
                 onFailed = { failed = failed + url },
-                onLoaded = { width, height ->
-                    val ratio = width / height
-                    ImageRatioCache[url] = ratio
-                    ratios[url] = ratio
-                },
                 modifier = Modifier
                     .fillMaxSize()
                     .clickable {
