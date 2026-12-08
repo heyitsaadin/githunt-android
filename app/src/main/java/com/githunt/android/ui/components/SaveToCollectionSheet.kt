@@ -77,7 +77,8 @@ fun SaveToCollectionSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
 
-    var collections by remember { mutableStateOf<List<RepoCollection>?>(null) }
+    // Shown instantly from the cache; the effect below refreshes it in the background.
+    val cached by repository.cachedCollections.collectAsState()
     var loadError by remember { mutableStateOf<String?>(null) }
     var reloadTick by remember { mutableIntStateOf(0) }
 
