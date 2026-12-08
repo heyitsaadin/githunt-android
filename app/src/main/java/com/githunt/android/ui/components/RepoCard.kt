@@ -659,11 +659,21 @@ private val ProxyHosts = setOf(
  * Routes GitHub-hosted images through the backend's /api/img-proxy, the same as the website,
  * so they come from one cached origin instead of hotlinking GitHub on every view.
  */
-internal fun proxiedImageUrl(src: String): String {
+internal fun proxiedImageUrl(src: String, width: Int? = null): String {
     val host = runCatching { Uri.parse(src).host }.getOrNull()
     if (host == null || host !in ProxyHosts) return src
-    return "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/img-proxy?src=${Uri.encode(src)}"
+    val w = if (width != null) "&w=$width" else ""
+    return "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/img-proxy?src=${Uri.encode(src)}$w"
 }
+
+/**
+ * Widths (px) asked of the backend for the small versions. The card shows a picture about one
+ * screen wide, so a bit under that keeps it sharp while the download stays small. The full-size
+ * original (no width) is only fetched when the preview opens. Images from hosts the proxy does
+ * not allow, and SVGs, are not resized and load as they always did.
+ */
+internal const val CARD_THUMB_WIDTH = 800
+internal const val AVATAR_THUMB_WIDTH = 120
 
 // The picture area is always this shape (16:9), for every slide of every card. It is fixed on
 // purpose: sizing the box from each image's own dimensions made the card re-measure (and the feed
