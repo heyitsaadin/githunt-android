@@ -85,6 +85,7 @@ class ClipState(
                 onMessage("Clipped. Find it on your profile.")
             }
             busy.remove(name)
+            if (result !is ApiResult.Err) repository.refreshCollections()
         }
     }
 
