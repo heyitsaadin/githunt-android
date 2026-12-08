@@ -164,6 +164,31 @@ fun FeedScreen(
         if (scrollToTopTick > 0) listState.animateScrollToItem(0)
     }
 
+    // Start each rail loading well before it scrolls into view, so its cards are already there
+    // when it arrives instead of a skeleton waiting on the network. The first rail starts at once,
+    // alongside the feed's own request; later ones start RAIL_PREFETCH_ROWS cards ahead of the
+    // last card on screen. (The list is the rows followed by one footer item, which is how a lazy
+    // list position is turned into a row number.) Restarts after a pull-to-refresh cleared them.
+    LaunchedEffect(listState, rows, railStore, shelves.isEmpty()) {
+        val store = railStore ?: return@LaunchedEffect
+        store.ensure(0)
+        val rails = rows.mapIndexedNotNull { index, row -> (row as? FeedRow.Rail)?.let { index to it.slot } }
+        if (rails.isEmpty()) return@LaunchedEffect
+        snapshotFlow {
+            val info = listState.layoutInfo
+            val last = info.visibleItemsInfo.lastOrNull()?.index
+            if (last == null) null else last - (info.totalItemsCount - 1 - rows.size)
+        }.collect { lastRow ->
+            // Before the list is laid out there is nothing to measure from, so assume the top.
+            val reach = (lastRow ?: 0) + RAIL_PREFETCH_ROWS
+            rails.forEach { (position, slot) -> if (position <= reach) store.ensure(slot) }
+        }
+    }
+
+    // Download the first banners of every loaded rail, so they are on the device before the rail
+    // is scrolled to.
+    RailImagePrefetch(shelves)
+
     // Fetch the next page while a few cards are still left to read, so more is already there when
     // the person reaches the end (the website does the same with a 600px lookahead). Before this
     // the next page only started once the footer was on screen, i.e. after hitting the bottom.
