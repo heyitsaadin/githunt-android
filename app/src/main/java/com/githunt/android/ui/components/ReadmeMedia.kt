@@ -190,6 +190,19 @@ private fun YouTubeWebPlayer(id: String, onFailed: () -> Unit, modifier: Modifie
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                     if (request.isForMainFrame) onFailed()
                 }
+
+                override fun onPageFinished(view: WebView, url: String?) {
+                    // "Video unavailable", error 153 and the like are drawn by the embed page itself,
+                    // so onReceivedError never fires for them and the card just sits there. Look for
+                    // the player's error box a moment later and fall back to "open in YouTube".
+                    view.postDelayed({
+                        if (!view.isAttachedToWindow) return@postDelayed
+                        view.evaluateJavascript(
+                            "(function(){var e=document.querySelector('.ytp-error');" +
+                                "return !!(e&&e.offsetHeight>0);})()",
+                        ) { result -> if (result == "true") onFailed() }
+                    }, 3000)
+                }
             }
             // YouTube wants an app identity on embeds from Android; the Referer provides it.
             loadUrl(
