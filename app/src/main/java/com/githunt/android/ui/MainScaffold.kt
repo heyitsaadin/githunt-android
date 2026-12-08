@@ -293,6 +293,35 @@ fun MainScaffold(
     }
 }
 
+/**
+ * Lays out the tab pages and the bottom dock. The classic bar sits below the content in a Column.
+ * The floating iOS bar is drawn over the bottom of the content instead, so the page shows through
+ * around it; the tabs get [LocalNavOverlayInset] to pad their lists so the last item can still
+ * scroll clear of the bar.
+ */
+@Composable
+private fun TabsWithDock(
+    overlay: Boolean,
+    modifier: Modifier,
+    content: @Composable (Modifier) -> Unit,
+    dock: @Composable () -> Unit,
+) {
+    if (overlay) {
+        val inset = IosNavOverlayHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        Box(modifier = modifier) {
+            CompositionLocalProvider(LocalNavOverlayInset provides inset) {
+                content(Modifier.fillMaxSize())
+            }
+            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { dock() }
+        }
+    } else {
+        Column(modifier = modifier) {
+            content(Modifier.weight(1f).fillMaxWidth())
+            dock()
+        }
+    }
+}
+
 @Composable
 private fun NotificationInboxScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
