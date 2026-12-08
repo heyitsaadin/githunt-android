@@ -124,6 +124,8 @@ fun FeedScreen(
     val listState = rememberLazyListState()
     var menuExpanded by remember { mutableStateOf(false) }
     val aiSearch = rememberAiSearchState()
+    // iOS navigation style: the top bar becomes a wordmark pill and a round menu button.
+    val iosChrome = com.githunt.android.ui.components.LocalIosChrome.current
 
     // Which repos on Home are clipped. It asks the server about each card as it arrives (feed
     // pages and AI search results alike), so the bookmark and the menu show the right state.
