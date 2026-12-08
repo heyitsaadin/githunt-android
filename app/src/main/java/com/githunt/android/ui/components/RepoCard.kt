@@ -763,17 +763,27 @@ private fun RepoImageCarousel(
             .aspectRatio(CAROUSEL_IMAGE_RATIO)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
             .then(touchPauseModifier)
-            .onGloballyPositioned { coordinates ->
-                // "On screen" = at least 60% of the carousel is inside the window.
-                val bounds = coordinates.boundsInWindow()
-                val total = bounds.height
-                val visible = minOf(bounds.bottom, view.height.toFloat()) - maxOf(bounds.top, 0f)
-                onScreen = total > 0f && visible / total >= 0.6f
-            },
+            .then(
+                // "On screen" only matters for autoplay, which needs 2+ slides. Single-slide cards
+                // skip this per-scroll-frame position callback entirely.
+                if (slides.size > 1) {
+                    Modifier.onGloballyPositioned { coordinates ->
+                        // "On screen" = at least 60% of the carousel is inside the window.
+                        val bounds = coordinates.boundsInWindow()
+                        val total = bounds.height
+                        val visible = minOf(bounds.bottom, view.height.toFloat()) - maxOf(bounds.top, 0f)
+                        onScreen = total > 0f && visible / total >= 0.6f
+                    }
+                } else {
+                    Modifier
+                },
+            ),
     ) {
         HorizontalPager(
             state = pagerState,
-            beyondViewportPageCount = 1,
+            // 0: only the visible slide is composed and decoded. Pre-composing the neighbours made
+            // every card load (and, for GIFs, animate) up to three pictures at once.
+            beyondViewportPageCount = 0,
             userScrollEnabled = slides.size > 1,
             modifier = Modifier.matchParentSize(),
         ) { page ->
@@ -793,7 +803,6 @@ private fun RepoImageCarousel(
                 ImageRequest.Builder(context)
                     .data(proxiedImageUrl(url))
                     .decoderFactory(SvgDecoder.Factory())
-                    .crossfade(350)
                     .build()
             }
             ShimmerImage(
@@ -876,7 +885,6 @@ fun RepoAvatar(url: String?, size: Dp = 36.dp) {
             val request = remember(url) {
                 ImageRequest.Builder(context)
                     .data(proxiedImageUrl(url))
-                    .crossfade(250)
                     .build()
             }
             ShimmerImage(
