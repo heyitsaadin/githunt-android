@@ -204,7 +204,7 @@ fun FeedScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(if (iosChrome) scheme.background else scheme.surfaceVariant)
+                    .background(scheme.surfaceVariant)
                     .padding(horizontal = MenuBarPadding, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
