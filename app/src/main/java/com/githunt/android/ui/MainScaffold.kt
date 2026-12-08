@@ -251,6 +251,8 @@ fun MainScaffold(
                                 }
                             }
                         }
+                        },
+                        dock = {
                         Box(
                             modifier = homeBars.collapseModifier(
                                 slideUp = false,
