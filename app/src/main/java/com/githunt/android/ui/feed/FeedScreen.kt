@@ -196,7 +196,7 @@ fun FeedScreen(
             Spacer(
                 Modifier
                     .fillMaxWidth()
-                    .background(scheme.surfaceVariant)
+                    .background(if (iosChrome) scheme.background else scheme.surfaceVariant)
                     .statusBarsPadding(),
             )
             Box(modifier = bars.collapseModifier(slideUp = true)) {
