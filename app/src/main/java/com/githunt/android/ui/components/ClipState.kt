@@ -99,6 +99,9 @@ class ClipState(
         if (!busy.add(name)) return
         val wasClipped = name in clipped
         clipped = clipped + name
+        // Optimistic, like the bookmark itself: tell the person now, not when the server answers.
+        // If the save fails, the error below replaces this message.
+        onMessage("Saved to ${collection.name}")
         scope.launch {
             val result = repository.add(item, collection.id)
             if (result is ApiResult.Err) {
