@@ -170,20 +170,7 @@ fun DiscoverScreen(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(searchCorner))
-                    .background(
-                        when {
-                            state.searchOpen -> scheme.onBackground.copy(alpha = 0.12f)
-                            com.githunt.android.ui.components.LocalIosChrome.current -> scheme.surface
-                            else -> scheme.onBackground.copy(alpha = 0f)
-                        },
-                    )
-                    .then(
-                        if (com.githunt.android.ui.components.LocalIosChrome.current) {
-                            Modifier.border(1.dp, scheme.outline.copy(alpha = 0.7f), CircleShape)
-                        } else {
-                            Modifier
-                        },
-                    )
+                    .background(if (state.searchOpen) scheme.onBackground.copy(alpha = 0.12f) else scheme.onBackground.copy(alpha = 0f))
                     .clickable(
                         interactionSource = searchInteraction,
                         indication = LocalIndication.current,
