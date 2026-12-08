@@ -44,6 +44,7 @@ import com.githunt.android.ui.theme.GhMotion
 @Composable
 fun NavigationScreen(prefs: AppPreferences, onBack: () -> Unit) {
     val selected by prefs.navStyle.collectAsState()
+    val navTheme by prefs.navTheme.collectAsState()
     SettingsScaffold(title = "Navigation", onBack = onBack) {
         SettingsSection(
             title = "Bottom bar",
