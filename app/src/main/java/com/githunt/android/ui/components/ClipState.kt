@@ -82,8 +82,6 @@ class ClipState(
             if (result is ApiResult.Err) {
                 clipped = if (wasClipped) clipped + name else clipped - name
                 onMessage(result.message)
-            } else if (!wasClipped) {
-                onMessage("Clipped. Find it on your profile.")
             }
             busy.remove(name)
             if (result !is ApiResult.Err) repository.refreshCollections()
