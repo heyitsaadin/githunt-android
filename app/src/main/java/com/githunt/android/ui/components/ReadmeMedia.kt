@@ -50,6 +50,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import coil.request.ImageRequest
+import com.githunt.android.R
 import com.githunt.android.ui.theme.LocalGhMono
 
 private fun openExternally(context: Context, url: String) {
