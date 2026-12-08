@@ -211,9 +211,7 @@ fun MainScaffold(
                             targetState = tab,
                             transitionSpec = { tabTransition(forward = targetState.ordinal > initialState.ordinal) },
                             label = "tabs",
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
+                            modifier = contentModifier,
                         ) { shownTab ->
                             stateHolder.SaveableStateProvider(shownTab.name) {
                                 when (shownTab) {
