@@ -21,6 +21,23 @@ class ClipsRepository(
     private val json: Json,
 ) {
 
+    private val _cache = MutableStateFlow<List<RepoCollection>?>(null)
+
+    /** Last known collections (null until the first load), so the save sheet can open instantly. */
+    val cachedCollections: StateFlow<List<RepoCollection>?> = _cache.asStateFlow()
+
+    /** Fetches the collections from the server and updates [cachedCollections] on success. */
+    suspend fun refreshCollections(): ApiResult<List<RepoCollection>> {
+        val result = collections()
+        if (result is ApiResult.Ok) _cache.value = result.value
+        return result
+    }
+
+    /** Forget the cached collections, e.g. when the signed-in account changes. */
+    fun clearCache() {
+        _cache.value = null
+    }
+
     /** Which of [names] the signed-in person has clipped. */
     suspend fun clippedAmong(names: List<String>): ApiResult<Set<String>> {
         if (names.isEmpty()) return ApiResult.Ok(emptySet())
