@@ -315,7 +315,10 @@ private fun TabsWithDock(
     if (overlay) {
         val inset = IosNavOverlayHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         Box(modifier = modifier) {
-            CompositionLocalProvider(LocalNavOverlayInset provides inset) {
+            CompositionLocalProvider(
+                LocalNavOverlayInset provides inset,
+                LocalIosChrome provides true,
+            ) {
                 content(Modifier.fillMaxSize())
             }
             Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { dock() }
