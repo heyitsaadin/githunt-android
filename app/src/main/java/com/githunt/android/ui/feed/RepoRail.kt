@@ -305,7 +305,7 @@ private fun RailCard(
         ) {
             val request = remember(image) {
                 ImageRequest.Builder(context)
-                    .data(proxiedImageUrl(image))
+                    .data(proxiedImageUrl(image, RAIL_BANNER_WIDTH))
                     .decoderFactory(SvgDecoder.Factory())
                     .crossfade(350)
                     .build()
