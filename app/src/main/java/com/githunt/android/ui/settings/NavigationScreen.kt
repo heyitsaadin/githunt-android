@@ -60,6 +60,173 @@ fun NavigationScreen(prefs: AppPreferences, onBack: () -> Unit) {
                 }
             }
         }
+        SettingsSection(
+            title = "Theme",
+            description = "The material of the floating iOS bar. The glass themes let the page show through. No effect on the classic bar.",
+        ) {
+            SettingsGroup {
+                NavTheme.entries.forEach { option ->
+                    NavThemeOption(
+                        theme = option,
+                        selected = navTheme == option,
+                        onClick = { prefs.setNavTheme(option) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NavThemeOption(theme: NavTheme, selected: Boolean, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val container by animateColorAsState(
+        targetValue = if (selected) scheme.primaryContainer else scheme.surface,
+        animationSpec = GhMotion.defaultEffects(),
+        label = "nav-theme-container",
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(6.dp))
+            .background(container)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = theme.label,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = scheme.onSurface,
+                )
+                Text(
+                    text = theme.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant,
+                )
+            }
+            RadioButton(selected = selected, onClick = null)
+        }
+        Spacer(Modifier.height(14.dp))
+        NavThemePreview(theme)
+    }
+}
+
+/**
+ * A still drawing of each material over some colourful shapes, so you can see how much shows
+ * through. The real bar also blurs what is behind it; this preview only shows the tint and edge.
+ */
+@Composable
+private fun NavThemePreview(theme: NavTheme) {
+    val scheme = MaterialTheme.colorScheme
+    val dark = scheme.background.luminance() < 0.5f
+    val tabs = AppTab.entries
+    val rim = Brush.linearGradient(
+        0f to Color.White.copy(alpha = if (dark) 0.55f else 0.95f),
+        0.4f to Color.White.copy(alpha = 0.10f),
+        0.6f to Color.White.copy(alpha = 0.10f),
+        1f to Color.White.copy(alpha = if (dark) 0.4f else 0.65f),
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(92.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        scheme.primary.copy(alpha = 0.85f),
+                        scheme.tertiary.copy(alpha = 0.85f),
+                        scheme.secondary.copy(alpha = 0.85f),
+                    ),
+                ),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            repeat(4) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(60.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White.copy(alpha = 0.35f)),
+                )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .width(216.dp)
+                .height(54.dp)
+                .clip(CircleShape)
+                .then(
+                    when (theme) {
+                        NavTheme.Plain -> Modifier
+                            .background(scheme.surface)
+                            .border(1.dp, scheme.outline.copy(alpha = 0.7f), CircleShape)
+
+                        NavTheme.FrostedGlass -> Modifier
+                            .background(scheme.surface.copy(alpha = 0.55f))
+                            .border(1.dp, scheme.outline.copy(alpha = 0.4f), CircleShape)
+
+                        NavTheme.LiquidGlass -> Modifier
+                            .background(Color.White.copy(alpha = if (dark) 0.10f else 0.24f))
+                            .background(
+                                Brush.verticalGradient(
+                                    0f to Color.White.copy(alpha = if (dark) 0.16f else 0.40f),
+                                    0.5f to Color.Transparent,
+                                ),
+                            )
+                            .border(1.2.dp, rim, CircleShape)
+                    },
+                )
+                .padding(3.dp),
+        ) {
+            tabs.forEachIndexed { index, tab ->
+                val active = index == 0
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .then(
+                            if (!active) {
+                                Modifier
+                            } else if (theme == NavTheme.LiquidGlass) {
+                                Modifier
+                                    .background(Color.White.copy(alpha = if (dark) 0.14f else 0.34f))
+                                    .border(1.dp, rim, CircleShape)
+                            } else {
+                                Modifier.background(scheme.onSurface.copy(alpha = 0.10f))
+                            },
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    PathIcon(
+                        pathData = previewIcon(tab, active),
+                        tint = if (active) scheme.onSurface else scheme.onSurfaceVariant,
+                        iconSize = 17.dp,
+                    )
+                    Text(
+                        text = tab.label,
+                        fontSize = 10.sp,
+                        lineHeight = 12.sp,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (active) scheme.onSurface else scheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
     }
 }
 
