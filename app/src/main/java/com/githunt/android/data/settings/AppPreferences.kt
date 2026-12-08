@@ -59,6 +59,9 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
     private val _language = MutableStateFlow(readLanguage())
     val language: StateFlow<String> = _language.asStateFlow()
 
+    private val _navStyle = MutableStateFlow(readNavStyle())
+    val navStyle: StateFlow<NavStyle> = _navStyle.asStateFlow()
+
     private val _developerOptions = MutableStateFlow(store.getBoolean(KEY_DEVELOPER_OPTIONS, false))
     val developerOptions: StateFlow<Boolean> = _developerOptions.asStateFlow()
 
