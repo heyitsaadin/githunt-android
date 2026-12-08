@@ -107,8 +107,6 @@ class ClipState(
             if (result is ApiResult.Err) {
                 clipped = if (wasClipped) clipped + name else clipped - name
                 onMessage(result.message)
-            } else {
-                onMessage("Saved to ${collection.name}")
             }
             busy.remove(name)
             // Repo counts and covers changed, so refresh the cache quietly.
