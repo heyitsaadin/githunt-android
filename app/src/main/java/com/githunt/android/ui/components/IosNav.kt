@@ -10,7 +10,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -22,11 +21,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,21 +50,35 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.githunt.android.ui.theme.GhMotion
 
-private val IosBarHeight = 64.dp
+private val IosBarHeight = 60.dp
+
+// Each tab is a fixed, compact width so the three tabs sit close together instead of being
+// stretched across the whole screen.
+private val IosTabWidth = 78.dp
 
 // Gap between the bar's edge and the highlight behind the active tab.
 private val IosHighlightInset = 4.dp
 
+// Space above and below the bar.
+private val IosBarMargin = 8.dp
+
+/** Height the floating bar covers (bar + margins), without the system navigation bar inset. */
+val IosNavOverlayHeight = IosBarHeight + IosBarMargin * 2
+
 /**
- * The iOS-style bottom bar: one floating, fully rounded bar with the tabs inside it, icon over
- * label, and a soft rounded highlight behind the active tab that slides between them.
+ * How much of the bottom of the page the floating iOS bar covers. The iOS bar floats over the
+ * content, so each tab's scrolling list adds this to its bottom padding to let the last item
+ * scroll clear of the bar. It is 0.dp for the classic bar, which sits below the content.
+ */
+val LocalNavOverlayInset = compositionLocalOf { 0.dp }
+
+/**
+ * The iOS-style bottom bar: one compact, fully rounded bar floating at the bottom of the screen,
+ * icon over label, with a soft rounded highlight behind the active tab that slides between tabs.
  *
  * It is drawn in plain solid colours from the theme (a surface fill and a thin outline), with
- * no blur or glass effect.
- *
- * Like [AppBottomNav] it sits below the content in a Column (nothing scrolls underneath it), so
- * no screen needs extra bottom padding. The strip around the bar uses the page background, so
- * the bar looks like it floats above it.
+ * no blur or glass effect. Nothing is drawn around the bar, so the page content shows through
+ * on either side of it and underneath it.
  */
 @Composable
 fun IosBottomNav(
@@ -79,21 +94,20 @@ fun IosBottomNav(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(scheme.background)
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(vertical = IosBarMargin),
+        contentAlignment = Alignment.Center,
     ) {
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
+                .width(IosTabWidth * tabs.size + IosHighlightInset * 2)
                 .height(IosBarHeight)
                 .clip(CircleShape)
                 .background(scheme.surface)
                 .border(1.dp, scheme.outline.copy(alpha = 0.7f), CircleShape),
         ) {
-            val tabWidth = (maxWidth - IosHighlightInset * 2) / tabs.size
             val highlightLeft = animateDpAsState(
-                targetValue = IosHighlightInset + tabWidth * selected.ordinal,
+                targetValue = IosHighlightInset + IosTabWidth * selected.ordinal,
                 animationSpec = spring<Dp>(dampingRatio = 0.8f, stiffness = 500f),
                 label = "iosNavHighlight",
             )
@@ -110,7 +124,7 @@ fun IosBottomNav(
                         drawRoundRect(
                             color = highlightColor,
                             topLeft = Offset(highlightLeft.value.toPx(), inset),
-                            size = Size(tabWidth.toPx(), h),
+                            size = Size(IosTabWidth.toPx(), h),
                             cornerRadius = CornerRadius(h / 2f, h / 2f),
                         )
                     },
@@ -168,7 +182,7 @@ private fun RowScope.IosNavTab(
 
     Column(
         modifier = Modifier
-            .weight(1f)
+            .width(IosTabWidth)
             .fillMaxHeight()
             .selectable(
                 selected = active,
