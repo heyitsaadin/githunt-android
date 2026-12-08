@@ -207,8 +207,6 @@ class DiscoverViewModel(
                         message = result.message,
                     )
                 }
-            } else if (!wasClipped) {
-                _state.update { it.copy(message = "Clipped. Find it on your profile.") }
             }
         }
     }
