@@ -134,7 +134,9 @@ jobs:
           BUMP: ${{ needs.version.outputs.bump }}
           TRIGGER: ${{ github.event_name }}
         run: |
-          mv app-debug.apk githunt-debug.apk
+          # The file name stays "githunt-debug.apk" on purpose, so the existing Obtainium setup
+          # keeps matching it. The contents are the (non-debuggable) release build.
+          mv app-release.apk githunt-debug.apk
           gh release create "v$VERSION" githunt-debug.apk \
             --repo "${{ github.repository }}" \
             --title "GitHunt v$VERSION" \
