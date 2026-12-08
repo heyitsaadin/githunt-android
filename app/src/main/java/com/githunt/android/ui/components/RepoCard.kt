@@ -897,9 +897,9 @@ fun RepoAvatar(url: String?, size: Dp = 36.dp) {
     ) {
         if (url != null) {
             val context = LocalContext.current
-            val request = remember(url) {
+            val request = remember(url, size) {
                 ImageRequest.Builder(context)
-                    .data(proxiedImageUrl(url, AVATAR_THUMB_WIDTH))
+                    .data(proxiedImageUrl(url, (size.value * 4).toInt()))
                     .build()
             }
             ShimmerImage(
