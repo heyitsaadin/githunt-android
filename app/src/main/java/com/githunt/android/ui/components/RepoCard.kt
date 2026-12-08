@@ -773,7 +773,9 @@ private fun RepoImageCarousel(
     ) {
         HorizontalPager(
             state = pagerState,
-            beyondViewportPageCount = 1,
+            // 0: only the visible slide is composed and decoded. Pre-composing the neighbours made
+            // every card load (and, for GIFs, animate) up to three pictures at once.
+            beyondViewportPageCount = 0,
             userScrollEnabled = slides.size > 1,
             modifier = Modifier.matchParentSize(),
         ) { page ->
