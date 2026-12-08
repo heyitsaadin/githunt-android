@@ -95,6 +95,16 @@ fun IosBottomNav(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            // Soft fade behind the bar (and the gesture area under it): clear at the top, close
+            // to the page colour at the bottom, so cards fade out instead of being cut off.
+            .background(
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.45f to scheme.background.copy(alpha = 0.55f),
+                    1f to scheme.background.copy(alpha = 0.95f),
+                ),
+            )
+            .padding(top = 20.dp)
             .navigationBarsPadding()
             .padding(vertical = IosBarMargin),
         contentAlignment = Alignment.Center,
