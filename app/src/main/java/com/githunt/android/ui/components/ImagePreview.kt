@@ -111,8 +111,11 @@ fun ImagePreviewDialog(
     )
     val currentImageUrl = images[pagerState.currentPage]
     val backdropRequest = remember(currentImageUrl, context) {
+        // The backdrop is blurred, so the small card thumbnail (usually already cached) is enough.
+        val thumb = proxiedImageUrl(currentImageUrl, CARD_THUMB_WIDTH)
         ImageRequest.Builder(context)
-            .data(proxiedImageUrl(currentImageUrl))
+            .data(thumb)
+            .memoryCacheKey(thumb)
             .decoderFactory(SvgDecoder.Factory())
             .crossfade(250)
             .build()
