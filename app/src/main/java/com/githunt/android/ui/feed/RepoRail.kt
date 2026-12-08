@@ -195,7 +195,8 @@ private fun RailSkeletonCard(width: Dp) {
 private fun ReadyRail(shelf: RailShelf.Ready) {
     // fullName -> how many of that repo's README images failed to load, so a card can fall through
     // to its next image before it is dropped.
-    val failures = remember(shelf) { mutableStateMapOf<String, Int>() }
+    // Keyed by label, not the shelf, so adding the top-up page's cards doesn't reset the counts.
+    val failures = remember(shelf.label) { mutableStateMapOf<String, Int>() }
     val visible = shelf.repos.filter { (failures[it.fullName] ?: 0) < it.readmeImages.size }
     if (visible.isEmpty()) return
 
