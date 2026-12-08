@@ -204,6 +204,15 @@ private fun SettingsHome(
                         trailing = { ChevronTrailing() },
                     )
                 },
+                Entry("navigation", "navigation bottom bar nav bar tabs dock ios classic style ${navStyle.label}") {
+                    SettingsRow(
+                        title = "Navigation",
+                        subtitle = navStyle.label,
+                        icon = SettingsIcons.Navigation,
+                        onClick = { onNavigate("navigation") },
+                        trailing = { ChevronTrailing() },
+                    )
+                },
                 Entry("personalization", "personalization personalisation learns recommendations feed interests") {
                     SettingsRow(
                         title = "Personalization",
