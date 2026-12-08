@@ -62,6 +62,7 @@ import com.githunt.android.ui.auth.HomeState
 import com.githunt.android.ui.clips.ClippedReposScreen
 import com.githunt.android.ui.components.AppBottomNav
 import com.githunt.android.ui.components.AppTab
+import com.githunt.android.ui.components.IosBottomNav
 import com.githunt.android.ui.components.OutlineButton
 import com.githunt.android.ui.components.RepoCardSkeleton
 import com.githunt.android.ui.components.SubPageBar
