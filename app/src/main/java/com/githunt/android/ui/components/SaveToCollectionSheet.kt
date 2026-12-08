@@ -135,7 +135,7 @@ fun SaveToCollectionSheet(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp),
             ) {
-                val list = collections
+                val list = cached
                 val error = loadError
                 when {
                     error != null -> Column(
