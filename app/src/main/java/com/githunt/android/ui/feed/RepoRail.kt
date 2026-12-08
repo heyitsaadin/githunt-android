@@ -95,7 +95,7 @@ fun RepoRail(slot: Int, store: RailShelfStore) {
     }
 
     when (shelf) {
-        null -> Unit
+        null -> RailFrame(store.labelFor(slot)) { RailSkeleton() }
         RailShelf.Empty -> Unit
         is RailShelf.Loading -> RailFrame(shelf.label) { RailSkeleton() }
         is RailShelf.Ready -> ReadyRail(shelf)
