@@ -94,8 +94,14 @@ android {
 
     buildTypes {
         release {
+            // Not debuggable, so it runs at full speed (a debuggable build is much slower,
+            // especially Compose lists). Shrinking stays off for now; turn it on separately once
+            // this build has been checked on a device.
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Same fixed key as debug: it keeps the signature that Google sign-in is registered
+            // for, and lets this build install over the debug-signed one without uninstalling.
+            signingConfig = signingConfigs.getByName("debug")
         }
         debug {
             isDebuggable = true
@@ -176,6 +182,11 @@ dependencies {
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    // Installs the baseline profiles bundled with Compose and other AndroidX libraries on first
+    // launch, so a sideloaded (Obtainium) install gets the same pre-compiled hot paths as a Play
+    // install. Makes scrolling and startup smoother in the release build.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 
     // Background check for new notifications (runs about every 15 minutes)
     implementation("androidx.work:work-runtime-ktx:2.9.1")
