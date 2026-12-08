@@ -55,6 +55,7 @@ import com.githunt.android.data.auth.User
 import com.githunt.android.data.clips.ClipsRepository
 import com.githunt.android.data.feed.RepoItem
 import com.githunt.android.data.net.ApiResult
+import com.githunt.android.data.settings.NavStyle
 import com.githunt.android.data.settings.ThemeMode
 import com.githunt.android.ui.components.RepoCard
 import com.githunt.android.ui.auth.HomeState
