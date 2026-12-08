@@ -119,7 +119,10 @@ class ClipsRepository(
 
     suspend fun deleteCollection(id: String): ApiResult<Unit> =
         when (val result = apiCall(json) { api.deleteCollection(id) }) {
-            is ApiResult.Ok -> ApiResult.Ok(Unit)
+            is ApiResult.Ok -> {
+                _cache.value = _cache.value?.filter { it.id != id }
+                ApiResult.Ok(Unit)
+            }
             is ApiResult.Err -> result
         }
 }
