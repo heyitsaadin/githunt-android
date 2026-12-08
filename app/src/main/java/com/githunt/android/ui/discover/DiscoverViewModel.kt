@@ -218,7 +218,8 @@ class DiscoverViewModel(
     fun clipInto(item: RepoItem, collection: RepoCollection) {
         val name = item.fullName
         val wasClipped = name in _state.value.clipped
-        _state.update { it.copy(clipped = it.clipped + name) }
+        // Optimistic: tell the person now. A failure below replaces this message.
+        _state.update { it.copy(clipped = it.clipped + name, message = "Saved to ${collection.name}") }
         viewModelScope.launch {
             val result = clips.add(item, collection.id)
             if (result is ApiResult.Err) {
