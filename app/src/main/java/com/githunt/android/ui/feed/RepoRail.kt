@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -51,6 +52,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.decode.SvgDecoder
+import coil.imageLoader
+import coil.request.CachePolicy
 import coil.request.ImageRequest
 import com.githunt.android.data.discover.RailShelf
 import com.githunt.android.data.discover.RailShelfStore
@@ -92,7 +95,7 @@ fun RepoRail(slot: Int, store: RailShelfStore) {
     }
 
     when (shelf) {
-        null -> Unit
+        null -> RailFrame(store.labelFor(slot)) { RailSkeleton() }
         RailShelf.Empty -> Unit
         is RailShelf.Loading -> RailFrame(shelf.label) { RailSkeleton() }
         is RailShelf.Ready -> ReadyRail(shelf)
@@ -108,6 +111,44 @@ private val CardShape = RoundedCornerShape(28.dp)
 private const val SCALE_DROP = 0.045f
 private const val PARALLAX = 0.07f
 private const val IMG_SCALE = 1.16f
+
+// Widths (px) asked of the image proxy: the banner is about a screen wide (and drawn 16% larger
+// for the parallax), the owner icon is 52dp. The originals are only ever fetched by the preview.
+private const val RAIL_BANNER_WIDTH = 1000
+private const val RAIL_AVATAR_WIDTH = 156
+
+// How many cards per rail get their banner downloaded ahead of time (the first screenful).
+private const val PREFETCH_CARDS = 2
+
+/**
+ * Downloads the first banners of every rail as soon as its data is in, so they are already on the
+ * device when the rail scrolls into view instead of starting to download then. It only fills Coil's
+ * disk cache (no memory cache, tiny decode); the card's own request, for the same URL, then reads
+ * from disk. Each image is warmed once.
+ */
+@Composable
+internal fun RailImagePrefetch(shelves: Map<Int, RailShelf>) {
+    val context = LocalContext.current
+    val warmed = remember { HashSet<String>() }
+    LaunchedEffect(shelves) {
+        val loader = context.imageLoader
+        shelves.values.forEach { shelf ->
+            if (shelf !is RailShelf.Ready) return@forEach
+            shelf.repos.take(PREFETCH_CARDS).forEach { repo ->
+                val url = proxiedImageUrl(repo.readmeImages.firstOrNull() ?: return@forEach, RAIL_BANNER_WIDTH)
+                if (warmed.add(url)) {
+                    loader.enqueue(
+                        ImageRequest.Builder(context)
+                            .data(url)
+                            .size(32, 32)
+                            .memoryCachePolicy(CachePolicy.DISABLED)
+                            .build(),
+                    )
+                }
+            }
+        }
+    }
+}
 
 /** Lets the scrolling row run edge to edge even though the feed list pads its content. */
 private fun Modifier.bleed(amount: Dp): Modifier = layout { measurable, constraints ->
@@ -136,17 +177,54 @@ private fun RailFrame(label: String, content: @Composable () -> Unit) {
     }
 }
 
+/**
+ * The loading state: two cards drawn exactly like the real ones (same width, outline, corner
+ * radius and height), with shimmering blocks where the picture and text will go. The second card
+ * hangs off the right edge, so the rail looks the same before and after it loads.
+ */
 @Composable
 private fun RailSkeleton() {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().bleed(RailEdge)) {
         val cardWidth = minOf(maxWidth * 0.86f, 400.dp)
         Row(
-            modifier = Modifier.padding(horizontal = RailEdge),
+            modifier = Modifier
+                .padding(horizontal = RailEdge)
+                .wrapContentWidth(align = Alignment.Start, unbounded = true),
             horizontalArrangement = Arrangement.spacedBy(RailGap),
         ) {
-            repeat(2) {
-                ShimmerBlock(Modifier.width(cardWidth).height(250.dp).clip(CardShape))
+            repeat(2) { RailSkeletonCard(cardWidth) }
+        }
+    }
+}
+
+@Composable
+private fun RailSkeletonCard(width: Dp) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .width(width)
+            .clip(CardShape)
+            .background(scheme.surface)
+            .border(1.5.dp, scheme.outline.copy(alpha = 0.85f), CardShape),
+    ) {
+        ShimmerBlock(Modifier.fillMaxWidth().aspectRatio(2f))
+        Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 14.dp)) {
+            // Same heights as the real app row, stats row and language line.
+            Row(
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                ShimmerBlock(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)))
+                Column(modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp, top = 6.dp)) {
+                    ShimmerBlock(Modifier.fillMaxWidth(0.6f).height(14.dp).clip(RoundedCornerShape(7.dp)))
+                    Spacer(Modifier.height(8.dp))
+                    ShimmerBlock(Modifier.fillMaxWidth(0.4f).height(12.dp).clip(RoundedCornerShape(6.dp)))
+                }
+                ShimmerBlock(Modifier.size(width = 96.dp, height = 38.dp).clip(CircleShape))
             }
+            Spacer(Modifier.height(12.dp))
+            ShimmerBlock(Modifier.width(150.dp).height(22.dp).clip(RoundedCornerShape(11.dp)))
+            Spacer(Modifier.height(10.dp + 18.dp))
         }
     }
 }
@@ -155,7 +233,8 @@ private fun RailSkeleton() {
 private fun ReadyRail(shelf: RailShelf.Ready) {
     // fullName -> how many of that repo's README images failed to load, so a card can fall through
     // to its next image before it is dropped.
-    val failures = remember(shelf) { mutableStateMapOf<String, Int>() }
+    // Keyed by label, not the shelf, so adding the top-up page's cards doesn't reset the counts.
+    val failures = remember(shelf.label) { mutableStateMapOf<String, Int>() }
     val visible = shelf.repos.filter { (failures[it.fullName] ?: 0) < it.readmeImages.size }
     if (visible.isEmpty()) return
 
@@ -264,7 +343,7 @@ private fun RailCard(
         ) {
             val request = remember(image) {
                 ImageRequest.Builder(context)
-                    .data(proxiedImageUrl(image))
+                    .data(proxiedImageUrl(image, RAIL_BANNER_WIDTH))
                     .decoderFactory(SvgDecoder.Factory())
                     .crossfade(350)
                     .build()
@@ -436,7 +515,10 @@ private fun RailIcon(repo: RepoItem) {
         val avatar = repo.avatarUrl
         if (avatar != null) {
             val request = remember(avatar) {
-                ImageRequest.Builder(context).data(proxiedImageUrl(avatar)).crossfade(250).build()
+                ImageRequest.Builder(context)
+                    .data(proxiedImageUrl(avatar, RAIL_AVATAR_WIDTH))
+                    .crossfade(250)
+                    .build()
             }
             ShimmerImage(
                 model = request,
