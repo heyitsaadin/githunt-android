@@ -199,11 +199,12 @@ fun MainScaffold(
                     // The tabs page owns the bottom dock, so the dock slides and fades with the
                     // page. Before, it popped in at the start of the back animation, which resized
                     // the page mid-transition and made leaving Settings look like a sudden jump.
-                    else -> Column(
+                    else -> TabsWithDock(
+                        overlay = navStyle == NavStyle.Ios,
                         modifier = Modifier
                             .fillMaxSize()
                             .background(scheme.background),
-                    ) {
+                        content = { contentModifier ->
                         // Each tab keeps its own saved state (scroll position and so on) while it
                         // slides in or out, and the dock below stays put.
                         AnimatedContent(
