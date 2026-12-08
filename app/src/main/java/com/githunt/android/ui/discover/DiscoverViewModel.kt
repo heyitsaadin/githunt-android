@@ -229,8 +229,6 @@ class DiscoverViewModel(
                         message = result.message,
                     )
                 }
-            } else {
-                _state.update { it.copy(message = "Saved to ${collection.name}") }
             }
         }
     }
