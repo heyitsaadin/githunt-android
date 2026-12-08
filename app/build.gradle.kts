@@ -94,8 +94,14 @@ android {
 
     buildTypes {
         release {
+            // Not debuggable, so it runs at full speed (a debuggable build is much slower,
+            // especially Compose lists). Shrinking stays off for now; turn it on separately once
+            // this build has been checked on a device.
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Same fixed key as debug: it keeps the signature that Google sign-in is registered
+            // for, and lets this build install over the debug-signed one without uninstalling.
+            signingConfig = signingConfigs.getByName("debug")
         }
         debug {
             isDebuggable = true
