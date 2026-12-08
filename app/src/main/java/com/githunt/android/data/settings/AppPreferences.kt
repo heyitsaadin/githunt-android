@@ -99,6 +99,12 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         _navStyle.value = style
     }
 
+    fun setNavTheme(theme: NavTheme) {
+        if (_navTheme.value != theme) activityLog.record("Settings", "Navigation theme changed", theme.label, "success")
+        store.edit().putString(KEY_NAV_THEME, theme.name).apply()
+        _navTheme.value = theme
+    }
+
     fun setLanguage(code: String) {
         if (TranslationLanguages.all.none { it.code == code }) return
         if (_language.value != code) activityLog.record("Settings", "Translation language changed", TranslationLanguages.label(code), "success")
