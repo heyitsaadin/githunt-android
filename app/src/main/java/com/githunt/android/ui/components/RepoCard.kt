@@ -763,13 +763,21 @@ private fun RepoImageCarousel(
             .aspectRatio(CAROUSEL_IMAGE_RATIO)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
             .then(touchPauseModifier)
-            .onGloballyPositioned { coordinates ->
-                // "On screen" = at least 60% of the carousel is inside the window.
-                val bounds = coordinates.boundsInWindow()
-                val total = bounds.height
-                val visible = minOf(bounds.bottom, view.height.toFloat()) - maxOf(bounds.top, 0f)
-                onScreen = total > 0f && visible / total >= 0.6f
-            },
+            .then(
+                // "On screen" only matters for autoplay, which needs 2+ slides. Single-slide cards
+                // skip this per-scroll-frame position callback entirely.
+                if (slides.size > 1) {
+                    Modifier.onGloballyPositioned { coordinates ->
+                        // "On screen" = at least 60% of the carousel is inside the window.
+                        val bounds = coordinates.boundsInWindow()
+                        val total = bounds.height
+                        val visible = minOf(bounds.bottom, view.height.toFloat()) - maxOf(bounds.top, 0f)
+                        onScreen = total > 0f && visible / total >= 0.6f
+                    }
+                } else {
+                    Modifier
+                },
+            ),
     ) {
         HorizontalPager(
             state = pagerState,
