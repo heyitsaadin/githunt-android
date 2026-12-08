@@ -64,7 +64,10 @@ android {
         // Shown on the Info screen. CI builds append their build number so you can tell
         // which build is installed. Local builds show just the base version.
         val ciBuild = buildSetting("appVersionCode", "GITHUNT_VERSION_CODE", "")
-        versionName = if (ciBuild.isNotBlank()) "2.0.0-alpha1 (build $ciBuild)" else "2.0.0-alpha1"
+        // CI passes the release version (-PappVersionName=X.Y.Z); local builds fall back to the
+        // base version below.
+        val baseVersion = buildSetting("appVersionName", "GITHUNT_VERSION_NAME", "2.0.0-alpha1")
+        versionName = if (ciBuild.isNotBlank()) "$baseVersion (build $ciBuild)" else baseVersion
 
         // Where the GitHunt backend (the Next.js app on Vercel) lives.
         val apiBaseUrl = buildSetting("apiBaseUrl", "GITHUNT_API_BASE_URL", "https://githunt-aadin.vercel.app/")
