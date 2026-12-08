@@ -258,22 +258,31 @@ fun MainScaffold(
                                 active = { tab == AppTab.Home },
                             ),
                         ) {
-                        AppBottomNav(
-                            selected = tab,
-                            avatarUrl = user.avatarUrl,
-                            onSelect = { picked ->
-                                if (picked == tab) {
-                                    when (picked) {
-                                        AppTab.Home -> homeTap++
-                                        AppTab.Discover -> discoverTap++
-                                        AppTab.Profile -> profileTap++
-                                    }
-                                } else {
-                                    settingsViewModel.activityLog.record("Navigation", "Opened tab", picked.name)
-                                    tab = picked
+                        // Both bars behave the same: tapping the open tab scrolls it to the top.
+                        val selectTab: (AppTab) -> Unit = { picked ->
+                            if (picked == tab) {
+                                when (picked) {
+                                    AppTab.Home -> homeTap++
+                                    AppTab.Discover -> discoverTap++
+                                    AppTab.Profile -> profileTap++
                                 }
-                            },
-                        )
+                            } else {
+                                settingsViewModel.activityLog.record("Navigation", "Opened tab", picked.name)
+                                tab = picked
+                            }
+                        }
+                        when (navStyle) {
+                            NavStyle.Classic -> AppBottomNav(
+                                selected = tab,
+                                avatarUrl = user.avatarUrl,
+                                onSelect = selectTab,
+                            )
+                            NavStyle.Ios -> IosBottomNav(
+                                selected = tab,
+                                avatarUrl = user.avatarUrl,
+                                onSelect = selectTab,
+                            )
+                        }
                         }
                     }
                 }
