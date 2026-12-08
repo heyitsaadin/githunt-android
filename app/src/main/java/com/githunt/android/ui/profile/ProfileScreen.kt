@@ -142,7 +142,7 @@ fun ProfileScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 24.dp),
+            contentPadding = PaddingValues(bottom = 24.dp + com.githunt.android.ui.components.LocalNavOverlayInset.current),
         ) {
             item(key = "header") {
                 ProfileHeader(

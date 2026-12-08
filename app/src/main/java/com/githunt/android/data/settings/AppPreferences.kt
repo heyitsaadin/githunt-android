@@ -13,6 +13,12 @@ enum class ThemeMode(val label: String, val short: String) {
     Amoled("Pure black", "Black"),
 }
 
+/** Which bottom bar the signed-in app uses. [description] is the line shown in Settings. */
+enum class NavStyle(val label: String, val description: String) {
+    Classic("Classic", "Full-width bar with a sliding pill behind the active tab."),
+    Ios("iOS", "A floating rounded bar with icon and label, in a plain solid colour."),
+}
+
 data class TranslationLanguage(val code: String, val label: String)
 
 /** Same list as the website's LanguageProvider. */
@@ -53,6 +59,9 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
     private val _language = MutableStateFlow(readLanguage())
     val language: StateFlow<String> = _language.asStateFlow()
 
+    private val _navStyle = MutableStateFlow(readNavStyle())
+    val navStyle: StateFlow<NavStyle> = _navStyle.asStateFlow()
+
     private val _developerOptions = MutableStateFlow(store.getBoolean(KEY_DEVELOPER_OPTIONS, false))
     val developerOptions: StateFlow<Boolean> = _developerOptions.asStateFlow()
 
@@ -74,6 +83,12 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         _theme.value = mode
     }
 
+    fun setNavStyle(style: NavStyle) {
+        if (_navStyle.value != style) activityLog.record("Settings", "Navigation style changed", style.label, "success")
+        store.edit().putString(KEY_NAV_STYLE, style.name).apply()
+        _navStyle.value = style
+    }
+
     fun setLanguage(code: String) {
         if (TranslationLanguages.all.none { it.code == code }) return
         if (_language.value != code) activityLog.record("Settings", "Translation language changed", TranslationLanguages.label(code), "success")
@@ -86,6 +101,11 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         return ThemeMode.values().firstOrNull { it.name == saved } ?: ThemeMode.System
     }
 
+    private fun readNavStyle(): NavStyle {
+        val saved = store.getString(KEY_NAV_STYLE, null)
+        return NavStyle.values().firstOrNull { it.name == saved } ?: NavStyle.Classic
+    }
+
     private fun readLanguage(): String {
         val saved = store.getString(KEY_LANGUAGE, null)
         return if (saved != null && TranslationLanguages.all.any { it.code == saved }) saved else "en"
@@ -95,5 +115,6 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         const val KEY_THEME = "theme_mode"
         const val KEY_LANGUAGE = "gh-language"
         const val KEY_DEVELOPER_OPTIONS = "developer_options_enabled"
+        const val KEY_NAV_STYLE = "nav_style"
     }
 }

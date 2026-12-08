@@ -82,6 +82,7 @@ Browse trending and long-tail repos, read their READMEs without leaving the app,
 
 **App polish**
 - Light, dark or system theme.
+- **Navigation** setting to switch between the classic bottom bar and an iOS-style floating bar.
 - Translation language setting.
 - Searchable settings, in-app guides (What is this, How to use) and an Info screen with the build number.
 - Animated page transitions, shimmer loading skeletons, and a top bar and dock that hide while scrolling.

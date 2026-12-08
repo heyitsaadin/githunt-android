@@ -98,6 +98,7 @@ fun SettingsHost(
             "security" -> SecurityScreen(user = user, vm = viewModel, onBack = { pop() }, onSignOut = onSignOut)
             "manage" -> ManageAccountScreen(user = user, vm = viewModel, onBack = { pop() }, onSignOut = onSignOut)
             "language" -> LanguageScreen(prefs = viewModel.prefs, onBack = { pop() })
+            "navigation" -> NavigationScreen(prefs = viewModel.prefs, onBack = { pop() })
             "personalization" -> PersonalizationScreen(vm = viewModel, onBack = { pop() })
             "notifications" -> NotificationsScreen(vm = viewModel, onBack = { pop() })
             "api" -> ApiConnectionScreen(onBack = { pop() }, onNavigate = { push(it) })
@@ -140,6 +141,7 @@ private fun SettingsHome(
     val scheme = MaterialTheme.colorScheme
     val theme by prefs.theme.collectAsStateWithLifecycle()
     val language by prefs.language.collectAsStateWithLifecycle()
+    val navStyle by prefs.navStyle.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     var confirmLogout by remember { mutableStateOf(false) }
 
@@ -199,6 +201,15 @@ private fun SettingsHome(
                         subtitle = languageLabel,
                         icon = SettingsIcons.Translate,
                         onClick = { onNavigate("language") },
+                        trailing = { ChevronTrailing() },
+                    )
+                },
+                Entry("navigation", "navigation bottom bar nav bar tabs dock ios classic style ${navStyle.label}") {
+                    SettingsRow(
+                        title = "Navigation",
+                        subtitle = navStyle.label,
+                        icon = SettingsIcons.Navigation,
+                        onClick = { onNavigate("navigation") },
                         trailing = { ChevronTrailing() },
                     )
                 },

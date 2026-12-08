@@ -21,7 +21,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.runtime.CompositionLocalProvider
+import com.githunt.android.ui.components.IosNavOverlayHeight
+import com.githunt.android.ui.components.LocalNavOverlayInset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -55,12 +61,14 @@ import com.githunt.android.data.auth.User
 import com.githunt.android.data.clips.ClipsRepository
 import com.githunt.android.data.feed.RepoItem
 import com.githunt.android.data.net.ApiResult
+import com.githunt.android.data.settings.NavStyle
 import com.githunt.android.data.settings.ThemeMode
 import com.githunt.android.ui.components.RepoCard
 import com.githunt.android.ui.auth.HomeState
 import com.githunt.android.ui.clips.ClippedReposScreen
 import com.githunt.android.ui.components.AppBottomNav
 import com.githunt.android.ui.components.AppTab
+import com.githunt.android.ui.components.IosBottomNav
 import com.githunt.android.ui.components.OutlineButton
 import com.githunt.android.ui.components.RepoCardSkeleton
 import com.githunt.android.ui.components.SubPageBar
@@ -115,6 +123,7 @@ fun MainScaffold(
     var settingsRoute by rememberSaveable { mutableStateOf<String?>(null) }
     var quickPage by rememberSaveable { mutableStateOf<String?>(null) }
     val themeMode by settingsViewModel.prefs.theme.collectAsState()
+    val navStyle by settingsViewModel.prefs.navStyle.collectAsState()
     val darkTheme = when (themeMode) {
         ThemeMode.System -> isSystemInDarkTheme()
         ThemeMode.Light -> false
@@ -196,20 +205,19 @@ fun MainScaffold(
                     // The tabs page owns the bottom dock, so the dock slides and fades with the
                     // page. Before, it popped in at the start of the back animation, which resized
                     // the page mid-transition and made leaving Settings look like a sudden jump.
-                    else -> Column(
+                    else -> TabsWithDock(
+                        overlay = navStyle == NavStyle.Ios,
                         modifier = Modifier
                             .fillMaxSize()
                             .background(scheme.background),
-                    ) {
+                        content = { contentModifier ->
                         // Each tab keeps its own saved state (scroll position and so on) while it
                         // slides in or out, and the dock below stays put.
                         AnimatedContent(
                             targetState = tab,
                             transitionSpec = { tabTransition(forward = targetState.ordinal > initialState.ordinal) },
                             label = "tabs",
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
+                            modifier = contentModifier,
                         ) { shownTab ->
                             stateHolder.SaveableStateProvider(shownTab.name) {
                                 when (shownTab) {
@@ -249,32 +257,73 @@ fun MainScaffold(
                                 }
                             }
                         }
+                        },
+                        dock = {
                         Box(
                             modifier = homeBars.collapseModifier(
                                 slideUp = false,
                                 active = { tab == AppTab.Home },
                             ),
                         ) {
-                        AppBottomNav(
-                            selected = tab,
-                            avatarUrl = user.avatarUrl,
-                            onSelect = { picked ->
-                                if (picked == tab) {
-                                    when (picked) {
-                                        AppTab.Home -> homeTap++
-                                        AppTab.Discover -> discoverTap++
-                                        AppTab.Profile -> profileTap++
-                                    }
-                                } else {
-                                    settingsViewModel.activityLog.record("Navigation", "Opened tab", picked.name)
-                                    tab = picked
+                        // Both bars behave the same: tapping the open tab scrolls it to the top.
+                        val selectTab: (AppTab) -> Unit = { picked ->
+                            if (picked == tab) {
+                                when (picked) {
+                                    AppTab.Home -> homeTap++
+                                    AppTab.Discover -> discoverTap++
+                                    AppTab.Profile -> profileTap++
                                 }
-                            },
-                        )
+                            } else {
+                                settingsViewModel.activityLog.record("Navigation", "Opened tab", picked.name)
+                                tab = picked
+                            }
                         }
-                    }
+                        when (navStyle) {
+                            NavStyle.Classic -> AppBottomNav(
+                                selected = tab,
+                                avatarUrl = user.avatarUrl,
+                                onSelect = selectTab,
+                            )
+                            NavStyle.Ios -> IosBottomNav(
+                                selected = tab,
+                                avatarUrl = user.avatarUrl,
+                                onSelect = selectTab,
+                            )
+                        }
+                        }
+                        },
+                    )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Lays out the tab pages and the bottom dock. The classic bar sits below the content in a Column.
+ * The floating iOS bar is drawn over the bottom of the content instead, so the page shows through
+ * around it; the tabs get [LocalNavOverlayInset] to pad their lists so the last item can still
+ * scroll clear of the bar.
+ */
+@Composable
+private fun TabsWithDock(
+    overlay: Boolean,
+    modifier: Modifier,
+    content: @Composable (Modifier) -> Unit,
+    dock: @Composable () -> Unit,
+) {
+    if (overlay) {
+        val inset = IosNavOverlayHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        Box(modifier = modifier) {
+            CompositionLocalProvider(LocalNavOverlayInset provides inset) {
+                content(Modifier.fillMaxSize())
+            }
+            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { dock() }
+        }
+    } else {
+        Column(modifier = modifier) {
+            content(Modifier.weight(1f).fillMaxWidth())
+            dock()
         }
     }
 }
