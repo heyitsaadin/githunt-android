@@ -139,17 +139,54 @@ private fun RailFrame(label: String, content: @Composable () -> Unit) {
     }
 }
 
+/**
+ * The loading state: two cards drawn exactly like the real ones (same width, outline, corner
+ * radius and height), with shimmering blocks where the picture and text will go. The second card
+ * hangs off the right edge, so the rail looks the same before and after it loads.
+ */
 @Composable
 private fun RailSkeleton() {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().bleed(RailEdge)) {
         val cardWidth = minOf(maxWidth * 0.86f, 400.dp)
         Row(
-            modifier = Modifier.padding(horizontal = RailEdge),
+            modifier = Modifier
+                .padding(horizontal = RailEdge)
+                .wrapContentWidth(align = Alignment.Start, unbounded = true),
             horizontalArrangement = Arrangement.spacedBy(RailGap),
         ) {
-            repeat(2) {
-                ShimmerBlock(Modifier.width(cardWidth).height(250.dp).clip(CardShape))
+            repeat(2) { RailSkeletonCard(cardWidth) }
+        }
+    }
+}
+
+@Composable
+private fun RailSkeletonCard(width: Dp) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .width(width)
+            .clip(CardShape)
+            .background(scheme.surface)
+            .border(1.5.dp, scheme.outline.copy(alpha = 0.85f), CardShape),
+    ) {
+        ShimmerBlock(Modifier.fillMaxWidth().aspectRatio(2f))
+        Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 14.dp)) {
+            // Same heights as the real app row, stats row and language line.
+            Row(
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                ShimmerBlock(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)))
+                Column(modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp, top = 6.dp)) {
+                    ShimmerBlock(Modifier.fillMaxWidth(0.6f).height(14.dp).clip(RoundedCornerShape(7.dp)))
+                    Spacer(Modifier.height(8.dp))
+                    ShimmerBlock(Modifier.fillMaxWidth(0.4f).height(12.dp).clip(RoundedCornerShape(6.dp)))
+                }
+                ShimmerBlock(Modifier.size(width = 96.dp, height = 38.dp).clip(CircleShape))
             }
+            Spacer(Modifier.height(12.dp))
+            ShimmerBlock(Modifier.width(150.dp).height(22.dp).clip(RoundedCornerShape(11.dp)))
+            Spacer(Modifier.height(10.dp + 18.dp))
         }
     }
 }
