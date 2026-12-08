@@ -112,6 +112,44 @@ private const val SCALE_DROP = 0.045f
 private const val PARALLAX = 0.07f
 private const val IMG_SCALE = 1.16f
 
+// Widths (px) asked of the image proxy: the banner is about a screen wide (and drawn 16% larger
+// for the parallax), the owner icon is 52dp. The originals are only ever fetched by the preview.
+private const val RAIL_BANNER_WIDTH = 1000
+private const val RAIL_AVATAR_WIDTH = 156
+
+// How many cards per rail get their banner downloaded ahead of time (the first screenful).
+private const val PREFETCH_CARDS = 2
+
+/**
+ * Downloads the first banners of every rail as soon as its data is in, so they are already on the
+ * device when the rail scrolls into view instead of starting to download then. It only fills Coil's
+ * disk cache (no memory cache, tiny decode); the card's own request, for the same URL, then reads
+ * from disk. Each image is warmed once.
+ */
+@Composable
+internal fun RailImagePrefetch(shelves: Map<Int, RailShelf>) {
+    val context = LocalContext.current
+    val warmed = remember { HashSet<String>() }
+    LaunchedEffect(shelves) {
+        val loader = context.imageLoader
+        shelves.values.forEach { shelf ->
+            if (shelf !is RailShelf.Ready) return@forEach
+            shelf.repos.take(PREFETCH_CARDS).forEach { repo ->
+                val url = proxiedImageUrl(repo.readmeImages.firstOrNull() ?: return@forEach, RAIL_BANNER_WIDTH)
+                if (warmed.add(url)) {
+                    loader.enqueue(
+                        ImageRequest.Builder(context)
+                            .data(url)
+                            .size(32, 32)
+                            .memoryCachePolicy(CachePolicy.DISABLED)
+                            .build(),
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** Lets the scrolling row run edge to edge even though the feed list pads its content. */
 private fun Modifier.bleed(amount: Dp): Modifier = layout { measurable, constraints ->
     val extra = amount.roundToPx() * 2
