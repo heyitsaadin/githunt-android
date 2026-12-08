@@ -312,9 +312,8 @@ private fun ExoVideo(url: String, onError: () -> Unit, modifier: Modifier) {
 
     AndroidView(
         factory = { ctx ->
-            PlayerView(ctx).apply {
+            (LayoutInflater.from(ctx).inflate(R.layout.readme_player_view, null) as PlayerView).apply {
                 this.player = player
-                useController = true
             }
         },
         modifier = modifier,
