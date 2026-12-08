@@ -137,5 +137,6 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         const val KEY_LANGUAGE = "gh-language"
         const val KEY_DEVELOPER_OPTIONS = "developer_options_enabled"
         const val KEY_NAV_STYLE = "nav_style"
+        const val KEY_NAV_THEME = "nav_theme"
     }
 }
