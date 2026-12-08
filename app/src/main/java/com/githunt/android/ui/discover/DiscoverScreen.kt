@@ -156,13 +156,20 @@ fun DiscoverScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(scheme.surfaceVariant)
+                .background(
+                    if (com.githunt.android.ui.components.LocalIosChrome.current) scheme.background
+                    else scheme.surfaceVariant,
+                )
                 .statusBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Wordmark(size = 26.sp)
+            if (com.githunt.android.ui.components.LocalIosChrome.current) {
+                com.githunt.android.ui.components.IosWordmarkPill()
+            } else {
+                Wordmark(size = 26.sp)
+            }
             val searchInteraction = remember { MutableInteractionSource() }
             val searchCorner = animatedPressCorner(searchInteraction, rest = 22.dp, pressed = 12.dp)
             Box(
