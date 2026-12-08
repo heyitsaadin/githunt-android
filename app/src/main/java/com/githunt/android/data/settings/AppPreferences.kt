@@ -16,7 +16,14 @@ enum class ThemeMode(val label: String, val short: String) {
 /** Which bottom bar the signed-in app uses. [description] is the line shown in Settings. */
 enum class NavStyle(val label: String, val description: String) {
     Classic("Classic", "Full-width bar with a sliding pill behind the active tab."),
-    Ios("iOS", "A floating rounded bar with icon and label, in a plain solid colour."),
+    Ios("iOS", "A floating rounded bar with icon and label. Pick its material under Theme."),
+}
+
+/** The material of the floating iOS bar. It has no effect on the classic bar. */
+enum class NavTheme(val label: String, val description: String) {
+    Plain("Plain", "A solid colour bar. Nothing shows through."),
+    LiquidGlass("Liquid glass", "Clear, glossy glass over the page. The active tab is a liquid lens that stretches as it slides."),
+    FrostedGlass("Frosted glass", "Milky glass that blurs the page behind it."),
 }
 
 data class TranslationLanguage(val code: String, val label: String)
@@ -62,6 +69,9 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
     private val _navStyle = MutableStateFlow(readNavStyle())
     val navStyle: StateFlow<NavStyle> = _navStyle.asStateFlow()
 
+    private val _navTheme = MutableStateFlow(readNavTheme())
+    val navTheme: StateFlow<NavTheme> = _navTheme.asStateFlow()
+
     private val _developerOptions = MutableStateFlow(store.getBoolean(KEY_DEVELOPER_OPTIONS, false))
     val developerOptions: StateFlow<Boolean> = _developerOptions.asStateFlow()
 
@@ -89,6 +99,12 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         _navStyle.value = style
     }
 
+    fun setNavTheme(theme: NavTheme) {
+        if (_navTheme.value != theme) activityLog.record("Settings", "Navigation theme changed", theme.label, "success")
+        store.edit().putString(KEY_NAV_THEME, theme.name).apply()
+        _navTheme.value = theme
+    }
+
     fun setLanguage(code: String) {
         if (TranslationLanguages.all.none { it.code == code }) return
         if (_language.value != code) activityLog.record("Settings", "Translation language changed", TranslationLanguages.label(code), "success")
@@ -106,6 +122,11 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         return NavStyle.values().firstOrNull { it.name == saved } ?: NavStyle.Classic
     }
 
+    private fun readNavTheme(): NavTheme {
+        val saved = store.getString(KEY_NAV_THEME, null)
+        return NavTheme.values().firstOrNull { it.name == saved } ?: NavTheme.LiquidGlass
+    }
+
     private fun readLanguage(): String {
         val saved = store.getString(KEY_LANGUAGE, null)
         return if (saved != null && TranslationLanguages.all.any { it.code == saved }) saved else "en"
@@ -116,5 +137,6 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         const val KEY_LANGUAGE = "gh-language"
         const val KEY_DEVELOPER_OPTIONS = "developer_options_enabled"
         const val KEY_NAV_STYLE = "nav_style"
+        const val KEY_NAV_THEME = "nav_theme"
     }
 }

@@ -27,6 +27,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.CompositionLocalProvider
 import com.githunt.android.ui.components.IosNavOverlayHeight
+import com.githunt.android.ui.components.LocalGlassBackdrop
+import com.githunt.android.ui.components.glassSource
+import com.githunt.android.ui.components.rememberGlassBackdrop
 import com.githunt.android.ui.components.LocalNavOverlayInset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -124,6 +127,7 @@ fun MainScaffold(
     var quickPage by rememberSaveable { mutableStateOf<String?>(null) }
     val themeMode by settingsViewModel.prefs.theme.collectAsState()
     val navStyle by settingsViewModel.prefs.navStyle.collectAsState()
+    val navTheme by settingsViewModel.prefs.navTheme.collectAsState()
     val darkTheme = when (themeMode) {
         ThemeMode.System -> isSystemInDarkTheme()
         ThemeMode.Light -> false
@@ -285,6 +289,7 @@ fun MainScaffold(
                                 onSelect = selectTab,
                             )
                             NavStyle.Ios -> IosBottomNav(
+                                theme = navTheme,
                                 selected = tab,
                                 avatarUrl = user.avatarUrl,
                                 onSelect = selectTab,
@@ -314,11 +319,16 @@ private fun TabsWithDock(
 ) {
     if (overlay) {
         val inset = IosNavOverlayHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        // The page is drawn into a layer as well as to the screen, so the glass bar can draw a
+        // blurred copy of whatever is underneath it.
+        val backdrop = rememberGlassBackdrop()
         Box(modifier = modifier) {
             CompositionLocalProvider(LocalNavOverlayInset provides inset) {
-                content(Modifier.fillMaxSize())
+                content(Modifier.fillMaxSize().glassSource(backdrop))
             }
-            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { dock() }
+            CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
+                Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { dock() }
+            }
         }
     } else {
         Column(modifier = modifier) {
