@@ -289,6 +289,7 @@ fun MainScaffold(
                                 onSelect = selectTab,
                             )
                             NavStyle.Ios -> IosBottomNav(
+                                theme = navTheme,
                                 selected = tab,
                                 avatarUrl = user.avatarUrl,
                                 onSelect = selectTab,
