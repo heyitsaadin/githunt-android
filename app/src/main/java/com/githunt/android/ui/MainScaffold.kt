@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.CompositionLocalProvider
 import com.githunt.android.ui.components.IosNavOverlayHeight
-import com.githunt.android.ui.components.LocalIosChrome
 import com.githunt.android.ui.components.LocalNavOverlayInset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
