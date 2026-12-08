@@ -16,7 +16,14 @@ enum class ThemeMode(val label: String, val short: String) {
 /** Which bottom bar the signed-in app uses. [description] is the line shown in Settings. */
 enum class NavStyle(val label: String, val description: String) {
     Classic("Classic", "Full-width bar with a sliding pill behind the active tab."),
-    Ios("iOS", "A floating rounded bar with icon and label, in a plain solid colour."),
+    Ios("iOS", "A floating rounded bar with icon and label. Pick its material under Theme."),
+}
+
+/** The material of the floating iOS bar. It has no effect on the classic bar. */
+enum class NavTheme(val label: String, val description: String) {
+    Plain("Plain", "A solid colour bar. Nothing shows through."),
+    LiquidGlass("Liquid glass", "Clear, glossy glass over the page. The active tab is a liquid lens that stretches as it slides."),
+    FrostedGlass("Frosted glass", "Milky glass that blurs the page behind it."),
 }
 
 data class TranslationLanguage(val code: String, val label: String)
