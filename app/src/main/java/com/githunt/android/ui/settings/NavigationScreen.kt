@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.githunt.android.data.settings.AppPreferences
 import com.githunt.android.data.settings.NavStyle
+import com.githunt.android.data.settings.NavTheme
 import com.githunt.android.ui.components.AppTab
 import com.githunt.android.ui.components.NavIcons
 import com.githunt.android.ui.components.PathIcon
