@@ -107,6 +107,8 @@ class ClipState(
                 onMessage("Saved to ${collection.name}")
             }
             busy.remove(name)
+            // Repo counts and covers changed, so refresh the cache quietly.
+            if (result !is ApiResult.Err) repository.refreshCollections()
         }
     }
 }
