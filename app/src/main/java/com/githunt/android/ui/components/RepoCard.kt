@@ -214,6 +214,7 @@ fun RepoCard(
                 onOpenGithub = {
                     runCatching { uriHandler.openUri(githubUrl ?: item.readmeImages.first()) }
                 },
+                onVideoPlayingChange = { videoPlaying = it },
             )
         }
 
