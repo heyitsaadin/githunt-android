@@ -717,25 +717,6 @@ private fun RepoImageCarousel(
     val slides = remember(videoIds, imageSlides) { videoIds.map { VIDEO_KEY_PREFIX + it } + imageSlides }
     val pagerState = rememberPagerState(pageCount = { slides.size })
 
-    // Each picture's own width / height, learned as it loads. Also kept for the whole session,
-    // so a card scrolled back into view starts at the right height instead of jumping again.
-    val ratios = remember(images) {
-        mutableStateMapOf<String, Float>().apply {
-            images.forEach { url -> ImageRatioCache[url]?.let { put(url, it) } }
-        }
-    }
-    val currentUrl = slides.getOrNull(pagerState.currentPage)
-    val targetRatio = (
-        currentUrl?.let { if (it.startsWith(VIDEO_KEY_PREFIX)) DEFAULT_IMAGE_RATIO else ratios[it] }
-            ?: DEFAULT_IMAGE_RATIO
-        )
-        .coerceIn(MIN_IMAGE_RATIO, MAX_IMAGE_RATIO)
-    val boxRatio by animateFloatAsState(
-        targetValue = targetRatio,
-        animationSpec = tween(durationMillis = 250),
-        label = "carousel-ratio",
-    )
-
     // Index of the picture open in the full-screen preview, or null when it is closed.
     var previewIndex by remember { mutableStateOf<Int?>(null) }
 
