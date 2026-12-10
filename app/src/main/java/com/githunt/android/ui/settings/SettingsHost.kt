@@ -1,8 +1,22 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.githunt.android.ui.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.TopAppBarState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
+import com.githunt.android.ui.components.GhLoadingIndicator
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,11 +73,54 @@ fun SettingsHost(
     /** Open straight onto this page (for example "edit-profile"). Back from it closes Settings. */
     initialRoute: String? = null,
 ) {
+    // Signing out waits on the server, so show that something is happening straight away. The
+    // overlay goes away on its own once the session flips to signed out and Settings is replaced.
+    var loggingOut by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        SettingsPages(
+            user = user,
+            viewModel = viewModel,
+            onClose = onClose,
+            onSignOut = {
+                if (!loggingOut) {
+                    loggingOut = true
+                    onSignOut()
+                }
+            },
+            onUserUpdated = onUserUpdated,
+            onRefreshUser = onRefreshUser,
+            initialRoute = initialRoute,
+        )
+        if (loggingOut) LoggingOutOverlay()
+    }
+}
+
+@Composable
+private fun SettingsPages(
+    user: User,
+    viewModel: SettingsViewModel,
+    onClose: () -> Unit,
+    onSignOut: () -> Unit,
+    onUserUpdated: (User) -> Unit,
+    onRefreshUser: () -> Unit,
+    initialRoute: String?,
+) {
     var stackKey by rememberSaveable { mutableStateOf(initialRoute ?: "root") }
     val developerOptions by viewModel.prefs.developerOptions.collectAsStateWithLifecycle()
 
+    // Each page's scroll position lives here, outside the animated content, because the content of
+    // a page is thrown away while a sub page is open and would otherwise come back at the top.
+    val pageStates = rememberSaveable(saver = PageStatesSaver) { PageStates() }
+
     fun pop() {
-        if (stackKey.contains(',')) stackKey = stackKey.substringBeforeLast(',') else onClose()
+        if (stackKey.contains(',')) {
+            // Leaving a page forgets where it was scrolled to, so opening it again starts at the top.
+            pageStates.forget(stackKey.substringAfterLast(','))
+            stackKey = stackKey.substringBeforeLast(',')
+        } else {
+            onClose()
+        }
     }
 
     fun push(route: String) {
@@ -85,7 +142,11 @@ fun SettingsHost(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) { current ->
-        when (current.substringAfterLast(',')) {
+        val route = current.substringAfterLast(',')
+        // Held for as long as this content is on screen, including while it animates out.
+        val page = remember(route) { pageStates.get(route) }
+        CompositionLocalProvider(LocalSettingsPageState provides page) {
+        when (route) {
             "account" -> AccountScreen(onBack = { pop() }, onNavigate = { push(it) })
             "edit-profile" -> EditProfileScreen(
                 user = user,
@@ -116,6 +177,77 @@ fun SettingsHost(
                 onBack = { pop() },
                 onNavigate = { push(it) },
                 onSignOut = onSignOut,
+            )
+        }
+        }
+    }
+}
+
+/** Where one settings page is scrolled to, and how far its large title has collapsed. */
+@Stable
+internal class SettingsPageState(val scroll: ScrollState, val topBar: TopAppBarState)
+
+/** Provided per page by [SettingsHost]; [SettingsScaffold] falls back to its own state without it. */
+internal val LocalSettingsPageState = compositionLocalOf<SettingsPageState?> { null }
+
+private class PageStates {
+    val pages = mutableMapOf<String, SettingsPageState>()
+
+    fun get(route: String): SettingsPageState = pages.getOrPut(route) {
+        SettingsPageState(ScrollState(0), TopAppBarState(-Float.MAX_VALUE, 0f, 0f))
+    }
+
+    fun forget(route: String) {
+        pages.remove(route)
+    }
+}
+
+/** Keeps the scroll positions across rotation: [scroll, title height offset, title content offset]. */
+private val PageStatesSaver = Saver<PageStates, HashMap<String, FloatArray>>(
+    save = { states ->
+        val out = HashMap<String, FloatArray>()
+        states.pages.forEach { (route, page) ->
+            out[route] = floatArrayOf(
+                page.scroll.value.toFloat(),
+                page.topBar.heightOffset,
+                page.topBar.contentOffset,
+            )
+        }
+        out
+    },
+    restore = { saved ->
+        val states = PageStates()
+        saved.forEach { (route, v) ->
+            states.pages[route] = SettingsPageState(
+                ScrollState(v[0].toInt()),
+                TopAppBarState(-Float.MAX_VALUE, v[1], v[2]),
+            )
+        }
+        states
+    },
+)
+
+/** Covers Settings while the sign out finishes, so a tap on Log out is never met with silence. */
+@Composable
+private fun LoggingOutOverlay() {
+    val scheme = MaterialTheme.colorScheme
+    // Swallow back presses and touches so nothing changes while the sign out completes.
+    BackHandler { }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(scheme.background.copy(alpha = 0.94f))
+            .pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            GhLoadingIndicator(diameter = 48.dp)
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = "Logging out\u2026",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.onBackground,
             )
         }
     }
