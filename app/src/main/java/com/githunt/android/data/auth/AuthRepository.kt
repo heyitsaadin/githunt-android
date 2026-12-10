@@ -5,6 +5,7 @@ import com.githunt.android.data.net.SessionCookieJar
 import com.githunt.android.data.net.apiCall
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 
 /** What we learned when the app opened and asked "am I still signed in?" */
