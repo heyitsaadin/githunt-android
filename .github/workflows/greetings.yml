@@ -9,7 +9,7 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-    - uses: actions/first-interaction@v1
+    - uses: actions/first-interaction@v3
       with:
         repo-token: ${{ secrets.GITHUB_TOKEN }}
         issue-message: "Thanks for opening your first issue on GitHunt! 🎉 We'll take a look soon. If it's a bug, details like your Android version and steps to reproduce help a lot."
