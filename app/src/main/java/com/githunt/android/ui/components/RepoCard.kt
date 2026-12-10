@@ -718,7 +718,6 @@ private fun RepoImageCarousel(
     videos: List<String>,
     contentDescription: String,
     onOpenGithub: () -> Unit,
-    onVideoPlayingChange: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
