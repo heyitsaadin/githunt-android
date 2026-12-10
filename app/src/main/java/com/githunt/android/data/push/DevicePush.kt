@@ -135,14 +135,22 @@ class DevicePush(
         }
     }
 
-    /** Called just before logout, while the session still works. The choice itself is kept. */
-    suspend fun onSignedOut() {
-        lock.withLock {
-            cancelWork()
-            if (_enabled.value && cookieJar.hasSession()) repo.unregisterDevice(deviceId())
-            // The next account starts from a clean slate, with no burst of someone else's alerts.
-            store.edit().remove(KEY_BASELINE).remove(KEY_NOTIFIED).apply()
-        }
+    /**
+     * Called just before logout, while the session still works: stops the background check
+     * and tells the server to stop alerts for this phone. Deliberately does NOT take [lock],
+     * so a notification check that is still running (polling, loading images) can't hold up
+     * signing out. The choice itself is kept.
+     */
+    suspend fun onSigningOut() {
+        cancelWork()
+        if (_enabled.value && cookieJar.hasSession()) repo.unregisterDevice(deviceId())
+    }
+
+    /** Called after logout, always, even if the server calls failed or timed out. */
+    fun onSignedOut() {
+        cancelWork()
+        // The next account starts from a clean slate, with no burst of someone else's alerts.
+        store.edit().remove(KEY_BASELINE).remove(KEY_NOTIFIED).apply()
     }
 
     fun stopPolling() = cancelWork()
