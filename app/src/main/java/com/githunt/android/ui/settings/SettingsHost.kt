@@ -73,11 +73,54 @@ fun SettingsHost(
     /** Open straight onto this page (for example "edit-profile"). Back from it closes Settings. */
     initialRoute: String? = null,
 ) {
+    // Signing out waits on the server, so show that something is happening straight away. The
+    // overlay goes away on its own once the session flips to signed out and Settings is replaced.
+    var loggingOut by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        SettingsPages(
+            user = user,
+            viewModel = viewModel,
+            onClose = onClose,
+            onSignOut = {
+                if (!loggingOut) {
+                    loggingOut = true
+                    onSignOut()
+                }
+            },
+            onUserUpdated = onUserUpdated,
+            onRefreshUser = onRefreshUser,
+            initialRoute = initialRoute,
+        )
+        if (loggingOut) LoggingOutOverlay()
+    }
+}
+
+@Composable
+private fun SettingsPages(
+    user: User,
+    viewModel: SettingsViewModel,
+    onClose: () -> Unit,
+    onSignOut: () -> Unit,
+    onUserUpdated: (User) -> Unit,
+    onRefreshUser: () -> Unit,
+    initialRoute: String?,
+) {
     var stackKey by rememberSaveable { mutableStateOf(initialRoute ?: "root") }
     val developerOptions by viewModel.prefs.developerOptions.collectAsStateWithLifecycle()
 
+    // Each page's scroll position lives here, outside the animated content, because the content of
+    // a page is thrown away while a sub page is open and would otherwise come back at the top.
+    val pageStates = rememberSaveable(saver = PageStatesSaver) { PageStates() }
+
     fun pop() {
-        if (stackKey.contains(',')) stackKey = stackKey.substringBeforeLast(',') else onClose()
+        if (stackKey.contains(',')) {
+            // Leaving a page forgets where it was scrolled to, so opening it again starts at the top.
+            pageStates.forget(stackKey.substringAfterLast(','))
+            stackKey = stackKey.substringBeforeLast(',')
+        } else {
+            onClose()
+        }
     }
 
     fun push(route: String) {
