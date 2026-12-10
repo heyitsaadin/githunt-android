@@ -126,10 +126,9 @@ fun RepoCard(
     val mono = LocalGhMono.current
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
-    // A rounded clip on an ancestor of the YouTube WebView makes its video surface render black
-    // (audio still plays). So the card drops the rounded clip while a video is playing in it.
-    var videoPlaying by remember(item.fullName) { mutableStateOf(false) }
-    val shape = if (videoPlaying) RectangleShape else RoundedCornerShape(24.dp)
+    // YouTube videos play in their own window (see YouTubePlayerDialog), so the card can always
+    // keep its rounded corners.
+    val shape = RoundedCornerShape(24.dp)
     val githubUrl = item.url
     val repoName = item.fullName.substringAfter('/')
     val readmeRepository = remember(context) {
