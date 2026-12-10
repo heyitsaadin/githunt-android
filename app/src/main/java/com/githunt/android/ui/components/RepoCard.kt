@@ -809,6 +809,8 @@ private fun RepoImageCarousel(
                     id = videoId,
                     playing = playingId == videoId && pagerState.currentPage == page,
                     onPlay = { playingId = videoId },
+                    // Closing the player lets autoplay carry on.
+                    onStop = { if (playingId == videoId) playingId = null },
                     contentDescription = "$contentDescription video",
                     modifier = Modifier.fillMaxSize(),
                 )
