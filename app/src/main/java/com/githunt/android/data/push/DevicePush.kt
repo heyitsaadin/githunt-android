@@ -173,6 +173,9 @@ class DevicePush(
     }
 
     private suspend fun handle(id: String, resp: NotificationInboxResponse) {
+        // Sign-out no longer waits for a running check, so the person may have signed out while
+        // this poll was in flight. Don't show their alerts or write state the next account would inherit.
+        if (!cookieJar.hasSession()) return
         if (resp.device == "unknown") repo.registerDevice(id, tzOffsetMin())
 
         val baseline = store.getString(KEY_BASELINE, null)?.let { parse(it) }
