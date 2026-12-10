@@ -127,6 +127,12 @@ class AuthRepository(
     fun forgetSession() = cookieJar.clear()
 }
 
+/** Longest we wait for "stop notifications for this phone" before signing out anyway. */
+private const val BEFORE_LOGOUT_TIMEOUT_MS = 2_000L
+
+/** Longest we wait for the server to revoke the session before signing out anyway. */
+private const val LOGOUT_CALL_TIMEOUT_MS = 3_000L
+
 /**
  * The login/signup/Google responses are intentionally small and may omit
  * profile fields such as background_url. Once the session cookie is stored,
