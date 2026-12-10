@@ -147,7 +147,12 @@ fun SettingsScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    // When the host provides page state, the scroll position and the collapsed title survive the
+    // page being left and returned to. Without it the page keeps its own state, as before.
+    val page = LocalSettingsPageState.current
+    val topBarState = page?.topBar ?: androidx.compose.material3.rememberTopAppBarState()
+    val scrollState = page?.scroll ?: rememberScrollState()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state = topBarState)
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = scheme.background,
