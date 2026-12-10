@@ -738,12 +738,6 @@ private fun RepoImageCarousel(
     var playingId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(pagerState.settledPage) { playingId = null }
 
-    // The card drops its rounded clip while a video plays (see RepoCard). Reset when this leaves.
-    LaunchedEffect(playingId) { onVideoPlayingChange(playingId != null) }
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        onDispose { onVideoPlayingChange(false) }
-    }
-
     var onScreen by remember { mutableStateOf(false) }
     var pausedUntil by remember { mutableLongStateOf(0L) }
     val reduceMotion = remember(context) {
