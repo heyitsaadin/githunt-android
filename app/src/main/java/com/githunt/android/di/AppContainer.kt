@@ -75,7 +75,9 @@ class AppContainer(context: Context) {
         cookieJar,
         json,
         // Stop notifications for this phone while the session can still authenticate the call.
-        beforeLogout = {
+        beforeLogout = { devicePush.onSigningOut() },
+        // Runs even if the server was slow or unreachable.
+        afterLogout = {
             // Another account must never see this one's cached collections.
             clipsRepository.clearCache()
             devicePush.onSignedOut()

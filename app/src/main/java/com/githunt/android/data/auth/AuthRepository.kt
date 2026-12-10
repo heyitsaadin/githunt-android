@@ -5,6 +5,7 @@ import com.githunt.android.data.net.SessionCookieJar
 import com.githunt.android.data.net.apiCall
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 
 /** What we learned when the app opened and asked "am I still signed in?" */
@@ -20,7 +21,10 @@ class AuthRepository(
     private val api: AuthApi,
     private val cookieJar: SessionCookieJar,
     private val json: Json,
+    /** Server-side cleanup that needs the session (best effort, time-limited). */
     private val beforeLogout: suspend () -> Unit = {},
+    /** Local cleanup. Always runs, even when the server calls fail or time out. */
+    private val afterLogout: () -> Unit = {},
 ) {
 
     suspend fun login(username: String, password: String): ApiResult<User> =
@@ -86,26 +90,48 @@ class AuthRepository(
     suspend fun verifyEmail(token: String): ApiResult<VerifyEmailResponse> =
         apiCall(json) { api.verifyEmail(token) }
 
-    /** Revokes the session on the server, then forgets the cookie even if that call failed. */
+    /**
+     * Revokes the session on the server, then forgets the cookie even if that failed.
+     *
+     * Both server calls are best effort and each has a short time limit, so a slow or
+     * cold-starting server can't keep the person staring at a spinner. They stay in
+     * order (unregister first) because the second one revokes the session the first
+     * one needs. If the logout call times out, the cookie is still deleted here, so
+     * the phone is signed out either way.
+     */
     suspend fun logout() {
         try {
-            // Best effort, and before the call below so the session can still authenticate it.
-            try {
-                beforeLogout()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // Never let this block signing out.
+            withTimeoutOrNull(BEFORE_LOGOUT_TIMEOUT_MS) {
+                try {
+                    beforeLogout()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Never let this block signing out.
+                }
             }
-            apiCall(json) { api.logout() }
+            withTimeoutOrNull(LOGOUT_CALL_TIMEOUT_MS) {
+                apiCall(json) { api.logout() }
+            }
         } finally {
             cookieJar.clear()
+            try {
+                afterLogout()
+            } catch (e: Exception) {
+                // Local cleanup must never stop the sign-out from finishing.
+            }
         }
     }
 
     /** Used when the server tells us the session is gone. */
     fun forgetSession() = cookieJar.clear()
 }
+
+/** Longest we wait for "stop notifications for this phone" before signing out anyway. */
+private const val BEFORE_LOGOUT_TIMEOUT_MS = 2_000L
+
+/** Longest we wait for the server to revoke the session before signing out anyway. */
+private const val LOGOUT_CALL_TIMEOUT_MS = 3_000L
 
 /**
  * The login/signup/Google responses are intentionally small and may omit
