@@ -179,6 +179,77 @@ private fun SettingsPages(
                 onSignOut = onSignOut,
             )
         }
+        }
+    }
+}
+
+/** Where one settings page is scrolled to, and how far its large title has collapsed. */
+@Stable
+internal class SettingsPageState(val scroll: ScrollState, val topBar: TopAppBarState)
+
+/** Provided per page by [SettingsHost]; [SettingsScaffold] falls back to its own state without it. */
+internal val LocalSettingsPageState = compositionLocalOf<SettingsPageState?> { null }
+
+private class PageStates {
+    val pages = mutableMapOf<String, SettingsPageState>()
+
+    fun get(route: String): SettingsPageState = pages.getOrPut(route) {
+        SettingsPageState(ScrollState(0), TopAppBarState(-Float.MAX_VALUE, 0f, 0f))
+    }
+
+    fun forget(route: String) {
+        pages.remove(route)
+    }
+}
+
+/** Keeps the scroll positions across rotation: [scroll, title height offset, title content offset]. */
+private val PageStatesSaver = Saver<PageStates, HashMap<String, FloatArray>>(
+    save = { states ->
+        val out = HashMap<String, FloatArray>()
+        states.pages.forEach { (route, page) ->
+            out[route] = floatArrayOf(
+                page.scroll.value.toFloat(),
+                page.topBar.heightOffset,
+                page.topBar.contentOffset,
+            )
+        }
+        out
+    },
+    restore = { saved ->
+        val states = PageStates()
+        saved.forEach { (route, v) ->
+            states.pages[route] = SettingsPageState(
+                ScrollState(v[0].toInt()),
+                TopAppBarState(-Float.MAX_VALUE, v[1], v[2]),
+            )
+        }
+        states
+    },
+)
+
+/** Covers Settings while the sign out finishes, so a tap on Log out is never met with silence. */
+@Composable
+private fun LoggingOutOverlay() {
+    val scheme = MaterialTheme.colorScheme
+    // Swallow back presses and touches so nothing changes while the sign out completes.
+    BackHandler { }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(scheme.background.copy(alpha = 0.94f))
+            .pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            GhLoadingIndicator(diameter = 48.dp)
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = "Logging out\u2026",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.onBackground,
+            )
+        }
     }
 }
 
