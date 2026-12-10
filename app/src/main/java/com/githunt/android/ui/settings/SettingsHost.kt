@@ -142,7 +142,11 @@ private fun SettingsPages(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) { current ->
-        when (current.substringAfterLast(',')) {
+        val route = current.substringAfterLast(',')
+        // Held for as long as this content is on screen, including while it animates out.
+        val page = remember(route) { pageStates.get(route) }
+        CompositionLocalProvider(LocalSettingsPageState provides page) {
+        when (route) {
             "account" -> AccountScreen(onBack = { pop() }, onNavigate = { push(it) })
             "edit-profile" -> EditProfileScreen(
                 user = user,
