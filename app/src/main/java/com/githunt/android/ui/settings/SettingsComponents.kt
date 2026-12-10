@@ -196,7 +196,7 @@ fun SettingsScaffold(
                 .fillMaxSize()
                 // Keep focused fields reachable when the software keyboard is visible.
                 .imePadding()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scrollState),
         ) {
             content()
             Spacer(Modifier.navigationBarsPadding().height(32.dp))
