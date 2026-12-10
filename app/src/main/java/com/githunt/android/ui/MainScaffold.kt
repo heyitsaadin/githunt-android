@@ -324,7 +324,7 @@ private fun TabsWithDock(
         val backdrop = rememberGlassBackdrop()
         Box(modifier = modifier) {
             CompositionLocalProvider(LocalNavOverlayInset provides inset) {
-                content(Modifier.fillMaxSize().glassSource(backdrop))
+                content(Modifier.fillMaxSize().glassSource(backdrop).background(MaterialTheme.colorScheme.background))
             }
             CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
                 Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { dock() }
