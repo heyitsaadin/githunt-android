@@ -21,7 +21,10 @@ class AuthRepository(
     private val api: AuthApi,
     private val cookieJar: SessionCookieJar,
     private val json: Json,
+    /** Server-side cleanup that needs the session (best effort, time-limited). */
     private val beforeLogout: suspend () -> Unit = {},
+    /** Local cleanup. Always runs, even when the server calls fail or time out. */
+    private val afterLogout: () -> Unit = {},
 ) {
 
     suspend fun login(username: String, password: String): ApiResult<User> =
