@@ -175,6 +175,10 @@ private fun YouTubeWebPlayer(id: String, onFailed: () -> Unit, modifier: Modifie
     val webView = remember(id) {
         WebView(context).apply {
             setBackgroundColor(android.graphics.Color.BLACK)
+            // Some Xiaomi/Redmi phones play the video with sound but a black picture, even with
+            // nothing around the WebView. A hardware layer makes the video draw as an ordinary
+            // texture instead of through the separate overlay surface that comes out black there.
+            setLayerType(View.LAYER_TYPE_HARDWARE, null)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
