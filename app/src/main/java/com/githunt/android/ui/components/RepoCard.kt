@@ -58,7 +58,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -126,10 +125,9 @@ fun RepoCard(
     val mono = LocalGhMono.current
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
-    // A rounded clip on an ancestor of the YouTube WebView makes its video surface render black
-    // (audio still plays). So the card drops the rounded clip while a video is playing in it.
-    var videoPlaying by remember(item.fullName) { mutableStateOf(false) }
-    val shape = if (videoPlaying) RectangleShape else RoundedCornerShape(24.dp)
+    // YouTube videos play in their own window (see YouTubePlayerDialog), so the card can always
+    // keep its rounded corners.
+    val shape = RoundedCornerShape(24.dp)
     val githubUrl = item.url
     val repoName = item.fullName.substringAfter('/')
     val readmeRepository = remember(context) {
@@ -214,7 +212,6 @@ fun RepoCard(
                 onOpenGithub = {
                     runCatching { uriHandler.openUri(githubUrl ?: item.readmeImages.first()) }
                 },
-                onVideoPlayingChange = { videoPlaying = it },
             )
         }
 
@@ -720,7 +717,6 @@ private fun RepoImageCarousel(
     videos: List<String>,
     contentDescription: String,
     onOpenGithub: () -> Unit,
-    onVideoPlayingChange: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -740,12 +736,6 @@ private fun RepoImageCarousel(
     // autoplay never scrolls away from a video someone is watching.
     var playingId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(pagerState.settledPage) { playingId = null }
-
-    // The card drops its rounded clip while a video plays (see RepoCard). Reset when this leaves.
-    LaunchedEffect(playingId) { onVideoPlayingChange(playingId != null) }
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        onDispose { onVideoPlayingChange(false) }
-    }
 
     var onScreen by remember { mutableStateOf(false) }
     var pausedUntil by remember { mutableLongStateOf(0L) }
@@ -818,6 +808,8 @@ private fun RepoImageCarousel(
                     id = videoId,
                     playing = playingId == videoId && pagerState.currentPage == page,
                     onPlay = { playingId = videoId },
+                    // Closing the player lets autoplay carry on.
+                    onStop = { if (playingId == videoId) playingId = null },
                     contentDescription = "$contentDescription video",
                     modifier = Modifier.fillMaxSize(),
                 )

@@ -105,6 +105,7 @@ private fun ReadmeYouTube(id: String) {
         id = id,
         playing = playing,
         onPlay = { playing = true },
+        onStop = { playing = false },
         modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)),
         contentDescription = "YouTube video",
     )

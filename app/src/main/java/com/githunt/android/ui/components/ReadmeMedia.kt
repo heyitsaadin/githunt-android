@@ -100,7 +100,8 @@ private fun VideoLabel(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * A YouTube video: its thumbnail with a play button, and the real player once [playing] is true.
+ * A YouTube video: its thumbnail with a play button, and the real player in place once [playing]
+ * is true. [onStop] is called if the embed can't play, so the caller can reset.
  * The size comes from [modifier] (callers give it a 16:9 box).
  */
 @Composable
@@ -108,6 +109,7 @@ fun YouTubeVideo(
     id: String,
     playing: Boolean,
     onPlay: () -> Unit,
+    onStop: () -> Unit,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
 ) {
@@ -117,7 +119,14 @@ fun YouTubeVideo(
 
     Box(modifier.background(Color.Black)) {
         if (playing && !embedFailed) {
-            YouTubeWebPlayer(id = id, onFailed = { embedFailed = true }, modifier = Modifier.fillMaxSize())
+            YouTubeWebPlayer(
+                id = id,
+                onFailed = {
+                    embedFailed = true
+                    onStop()
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
         } else {
             // The full-size thumbnail is missing for some videos, so fall back to the 4:3 one,
             // whose black bars are cropped away by the 16:9 box.
@@ -161,6 +170,10 @@ private fun YouTubeWebPlayer(id: String, onFailed: () -> Unit, modifier: Modifie
     val webView = remember(id) {
         WebView(context).apply {
             setBackgroundColor(android.graphics.Color.BLACK)
+            // Some Xiaomi/Redmi phones play the video with sound but a black picture, even with
+            // nothing around the WebView. A hardware layer makes the video draw as an ordinary
+            // texture instead of through the separate overlay surface that comes out black there.
+            setLayerType(View.LAYER_TYPE_HARDWARE, null)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
