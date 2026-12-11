@@ -105,8 +105,8 @@ private fun VideoLabel(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * A YouTube video: its thumbnail with a play button. Once [playing] is true the video plays in
- * [YouTubePlayerDialog], and [onStop] is called when the person closes it.
+ * A YouTube video: its thumbnail with a play button, and the real player in place once [playing]
+ * is true. [onStop] is called if the embed can't play, so the caller can reset.
  * The size comes from [modifier] (callers give it a 16:9 box).
  */
 @Composable
@@ -123,84 +123,41 @@ fun YouTubeVideo(
     var embedFailed by remember(id) { mutableStateOf(false) }
 
     Box(modifier.background(Color.Black)) {
-        // The full-size thumbnail is missing for some videos, so fall back to the 4:3 one,
-        // whose black bars are cropped away by the 16:9 box.
-        val thumb = if (hdFailed) {
-            "https://img.youtube.com/vi/$id/hqdefault.jpg"
-        } else {
-            "https://img.youtube.com/vi/$id/maxresdefault.jpg"
-        }
-        val request = remember(thumb) { ImageRequest.Builder(context).data(thumb).crossfade(250).build() }
-        ShimmerImage(
-            model = request,
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Crop,
-            onFailed = { if (!hdFailed) hdFailed = true },
-            modifier = Modifier.fillMaxSize(),
-        )
-        Box(
-            Modifier.fillMaxSize().clickable {
-                if (embedFailed) openExternally(context, "https://www.youtube.com/watch?v=$id") else onPlay()
-            },
-        )
-        PlayBadge(Modifier.align(Alignment.Center))
-        VideoLabel(
-            text = if (embedFailed) "Can't play here \u00B7 open in YouTube" else "YouTube",
-            modifier = Modifier.align(Alignment.BottomStart),
-        )
-    }
-
-    if (playing && !embedFailed) {
-        YouTubePlayerDialog(
-            id = id,
-            onDismiss = onStop,
-            onFailed = {
-                embedFailed = true
-                onStop()
-            },
-        )
-    }
-}
-
-/**
- * Plays a YouTube video in its own full-screen window instead of inside the card.
- *
- * In the feed the WebView sits under the list, the pager and the card, and any of them can draw
- * it through an offscreen layer (a rounded clip, a fade, a page transition). On some phones
- * (Xiaomi/Redmi among them) the WebView's video picture then comes out black while the sound
- * plays. A dialog is a separate window with nothing clipping or fading the WebView, so the
- * picture shows, and the card keeps its rounded corners. Back or the close button ends it.
- */
-@Composable
-private fun YouTubePlayerDialog(id: String, onDismiss: () -> Unit, onFailed: () -> Unit) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
-            // No clip or alpha on the player or anything around it: that is what turned it black.
+        if (playing && !embedFailed) {
             YouTubeWebPlayer(
                 id = id,
-                onFailed = onFailed,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f),
+                onFailed = {
+                    embedFailed = true
+                    onStop()
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            // The full-size thumbnail is missing for some videos, so fall back to the 4:3 one,
+            // whose black bars are cropped away by the 16:9 box.
+            val thumb = if (hdFailed) {
+                "https://img.youtube.com/vi/$id/hqdefault.jpg"
+            } else {
+                "https://img.youtube.com/vi/$id/maxresdefault.jpg"
+            }
+            val request = remember(thumb) { ImageRequest.Builder(context).data(thumb).crossfade(250).build() }
+            ShimmerImage(
+                model = request,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                onFailed = { if (!hdFailed) hdFailed = true },
+                modifier = Modifier.fillMaxSize(),
             )
             Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .systemBarsPadding()
-                    .padding(12.dp)
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.16f))
-                    .clickable(onClick = onDismiss)
-                    .semantics { contentDescription = "Close video" },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = "\u2715", color = Color.White, fontSize = 18.sp)
-            }
+                Modifier.fillMaxSize().clickable {
+                    if (embedFailed) openExternally(context, "https://www.youtube.com/watch?v=$id") else onPlay()
+                },
+            )
+            PlayBadge(Modifier.align(Alignment.Center))
+            VideoLabel(
+                text = if (embedFailed) "Can't play here \u00B7 open in YouTube" else "YouTube",
+                modifier = Modifier.align(Alignment.BottomStart),
+            )
         }
     }
 }
