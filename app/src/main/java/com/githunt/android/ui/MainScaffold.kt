@@ -132,6 +132,22 @@ fun MainScaffold(
     val themeMode by settingsViewModel.prefs.theme.collectAsState()
     val navStyle by settingsViewModel.prefs.navStyle.collectAsState()
     val navTheme by settingsViewModel.prefs.navTheme.collectAsState()
+    val appearanceSkin by settingsViewModel.prefs.appearanceSkin.collectAsState()
+    // The iOS appearance is built on Glasmio, which needs Android 12. Older phones keep Android.
+    val useIosSkin = appearanceSkin == AppearanceSkin.Ios && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    // Same behaviour as the classic and iOS docks: tapping the open tab scrolls it to the top.
+    val onIosSelect: (AppTab) -> Unit = { picked ->
+        if (picked == tab) {
+            when (picked) {
+                AppTab.Home -> homeTap++
+                AppTab.Discover -> discoverTap++
+                AppTab.Profile -> profileTap++
+            }
+        } else {
+            settingsViewModel.activityLog.record("Navigation", "Opened tab", picked.name)
+            tab = picked
+        }
+    }
     val darkTheme = when (themeMode) {
         ThemeMode.System -> isSystemInDarkTheme()
         ThemeMode.Light -> false
