@@ -240,9 +240,7 @@ private fun IosSkinBody(
             val searchMorph = searchTransition.progressState.value.coerceIn(0f, 1f)
             if (!searchActive || searchMorph > 0f) {
                 GlasmioBackdropProvider(bottomBackdrop) {
-                    val horizontalMargin = if (barStyle == GlasmioNavigationBarStyle.Horizontal) {
-                        GlasmioAdaptiveNavigationDefaults.HorizontalLayoutSideMargin
-                    } else GlasmioAdaptiveNavigationDefaults.PortraitLayoutSideMargin
+                    val horizontalMargin = 20.dp
                     GlasmioNavigationBarWithTrailingItem(
                         items = tabItems(params.selected),
                         trailingItem = GlasmioTabItem(SearchKey, "Search", SfSymbol.Search),
