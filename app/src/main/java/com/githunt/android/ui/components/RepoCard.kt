@@ -194,21 +194,13 @@ fun RepoCard(
 
     // No whole-card click: it would fight the README text and links. Like the website,
     // GitHub opens from the button and the preview image.
-    // Solid only while a video plays: its surface doesn't like extra layers.
-    val glass = LocalCardGlass.current?.takeUnless { videoPlaying }
-    val surface = if (glass != null) {
-        glass(shape)
-    } else {
-        Modifier
-            .background(scheme.surface)
-            .border(1.5.dp, scheme.outline.copy(alpha = 0.85f), shape)
-    }
     Column(
         modifier = modifier
             .fillMaxWidth()
             .bringIntoViewRequester(topRequester)
             .clip(shape)
-            .then(surface)
+            .background(scheme.surface)
+            .border(1.5.dp, scheme.outline.copy(alpha = 0.85f), shape)
             .trackDwell(dwell),
     ) {
         // The website's full-bleed README media preview. One picture, or a swipeable carousel with
