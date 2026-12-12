@@ -631,6 +631,10 @@ fun SettingsButton(
 ) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsButton(text, onClick, modifier, kind, loading, enabled, leading)
+        return
+    }
     val corner = animatedPressCorner(interaction, rest = 26.dp, pressed = 14.dp)
     val shape = RoundedCornerShape(corner)
     val sized = modifier.height(52.dp)
