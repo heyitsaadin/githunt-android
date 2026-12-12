@@ -296,6 +296,10 @@ fun SettingsRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsRow(title, modifier, subtitle, icon, leading, danger, enabled, selected, onClick, trailing)
+        return
+    }
     val inGroup = LocalInSettingsGroup.current
     val tick = rememberTick()
     val tint = if (danger) scheme.error else scheme.onSurface
