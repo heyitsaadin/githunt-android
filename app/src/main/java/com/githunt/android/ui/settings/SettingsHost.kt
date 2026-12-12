@@ -275,6 +275,7 @@ private fun SettingsHome(
     val theme by prefs.theme.collectAsStateWithLifecycle()
     val language by prefs.language.collectAsStateWithLifecycle()
     val navStyle by prefs.navStyle.collectAsStateWithLifecycle()
+    val skin by prefs.appearanceSkin.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     var confirmLogout by remember { mutableStateOf(false) }
 
