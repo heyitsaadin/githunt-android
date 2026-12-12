@@ -380,6 +380,10 @@ fun SettingsPickerRow(
     content: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsPickerRow(title, modifier, subtitle, content)
+        return
+    }
     val inGroup = LocalInSettingsGroup.current
     Column(
         modifier = modifier
