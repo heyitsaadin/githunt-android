@@ -96,7 +96,7 @@ internal fun IosFeedPage(
                     Modifier
                         .fillMaxSize()
                         .layerBackdrop(wallpaper)
-                        .background(Brush.linearGradient(if (darkTheme) DarkWallpaper else LightWallpaper)),
+                        .background(scheme.background),
                 )
             },
             collapseProgressProvider = { collapse.value },
