@@ -725,6 +725,18 @@ fun ConfirmDialog(
     )
 }
 
+/** The mark on a choice row: a radio button, or in the iOS appearance a checkmark. */
+@Composable
+fun SettingsChoiceMark(selected: Boolean, enabled: Boolean = true) {
+    if (!com.githunt.android.ui.components.LocalIosSettings.current) {
+        androidx.compose.material3.RadioButton(selected = selected, onClick = null, enabled = enabled)
+    } else if (selected) {
+        PathIcon(pathData = NavIcons.Check, tint = MaterialTheme.colorScheme.primary, iconSize = 22.dp)
+    } else {
+        Spacer(Modifier.width(22.dp))
+    }
+}
+
 // ---- Helpers ----
 
 /** "Active now", "Active 5m ago" ... from an ISO timestamp. Empty when it can't be read. */
