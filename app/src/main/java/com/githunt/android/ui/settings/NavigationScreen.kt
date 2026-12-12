@@ -264,7 +264,7 @@ private fun NavStyleOption(style: NavStyle, selected: Boolean, onClick: () -> Un
                     color = scheme.onSurfaceVariant,
                 )
             }
-            RadioButton(selected = selected, onClick = null)
+            SettingsChoiceMark(selected = selected)
         }
         Spacer(Modifier.height(14.dp))
         NavStylePreview(style)
