@@ -160,6 +160,7 @@ private fun SettingsPages(
             "manage" -> ManageAccountScreen(user = user, vm = viewModel, onBack = { pop() }, onSignOut = onSignOut)
             "language" -> LanguageScreen(prefs = viewModel.prefs, onBack = { pop() })
             "navigation" -> NavigationScreen(prefs = viewModel.prefs, onBack = { pop() })
+            "appearance-skin" -> AppearanceScreen(prefs = viewModel.prefs, onBack = { pop() })
             "personalization" -> PersonalizationScreen(vm = viewModel, onBack = { pop() })
             "notifications" -> NotificationsScreen(vm = viewModel, onBack = { pop() })
             "api" -> ApiConnectionScreen(onBack = { pop() }, onNavigate = { push(it) })
