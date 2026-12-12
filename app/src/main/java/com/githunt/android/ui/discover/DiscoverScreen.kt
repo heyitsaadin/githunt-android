@@ -127,6 +127,7 @@ fun DiscoverScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
     val listState = rememberLazyListState()
+    com.githunt.android.ui.ios.RegisterNavScroll(listState)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var handledTick by rememberSaveable { mutableStateOf(scrollToTopTick) }

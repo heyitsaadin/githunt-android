@@ -158,6 +158,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // After a crash, show its log before building any of the app, so it can't crash again first.
+        if (com.githunt.android.crash.CrashLog.pending(this) != null) {
+            startActivity(Intent(this, com.githunt.android.crash.CrashReportActivity::class.java))
+            finish()
+            return
+        }
+
         // Toasts such as "Email confirmed" from the view model.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

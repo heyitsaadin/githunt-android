@@ -1,0 +1,357 @@
+package com.githunt.android.ui.ios
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.githunt.android.ui.components.AppTab
+import com.githunt.android.ui.components.ChatBubble
+import com.githunt.android.ui.components.ClipState
+import com.githunt.android.ui.components.LocalNavOverlayInset
+import com.githunt.android.ui.components.TypingBubble
+import com.githunt.android.ui.components.rememberClipState
+import com.githunt.android.ui.feed.AiSearchState
+import com.githunt.android.ui.feed.aiSearchResults
+import com.githunt.android.ui.feed.rememberAiSearchState
+import com.githunt.android.ui.theme.LocalGhMono
+import io.github.neoruaa.glasmio.core.*
+import io.github.neoruaa.glasmio.glass.*
+import io.github.neoruaa.glasmio.glass.render.backdrops.layerBackdrop
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
+import io.github.neoruaa.glasmio.icons.*
+import io.github.neoruaa.glasmio.scaffold.*
+import io.github.neoruaa.glasmio.ui.*
+
+/*
+ * The iOS appearance. The bottom navigation and the search button are Glasmio's own components
+ * (Glasmio is the Liquid Glass library for Compose), not a copy, so they look and move exactly like
+ * Glasmio's: the glass bar, the liquid lens that follows the selected tab, the separate floating
+ * search button, the bar shrinking while you scroll down, and the search bar growing out of the
+ * search button.
+ *
+ * Only the navigation is iOS-styled so far. The pages themselves are untouched: they are drawn
+ * inside the app's own Material theme, exactly as in the Android appearance.
+ */
+
+/** What the iOS skin needs from the signed-in app. */
+internal class IosSkinParams(
+    val selected: AppTab,
+    val onSelect: (AppTab) -> Unit,
+    val userId: Long,
+    val darkTheme: Boolean,
+)
+
+/**
+ * Each tab page hands its list state here so the bar knows when to shrink: scroll down and the bar
+ * becomes a small round button, scroll up (or tap it) and it opens again.
+ */
+class NavScrollHolder {
+    var state by mutableStateOf<ScrollableState?>(null)
+}
+
+val LocalNavScrollHolder = staticCompositionLocalOf<NavScrollHolder?> { null }
+
+/** Call from a tab page with its main vertical list state. Does nothing outside the iOS skin. */
+@Composable
+fun RegisterNavScroll(state: ScrollableState) {
+    val holder = LocalNavScrollHolder.current ?: return
+    DisposableEffect(holder, state) {
+        holder.state = state
+        onDispose { if (holder.state === state) holder.state = null }
+    }
+}
+
+private const val SearchKey = "Search"
+
+/** The app's own Material theme, put back around the pages (Glasmio's theme would replace it). */
+private class AppThemeSnapshot(
+    val scheme: ColorScheme,
+    val typography: Typography,
+    val shapes: Shapes,
+    val contentColor: Color,
+)
+
+@Composable
+private fun AppTheme(snapshot: AppThemeSnapshot, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = snapshot.scheme, typography = snapshot.typography, shapes = snapshot.shapes) {
+        CompositionLocalProvider(LocalContentColor provides snapshot.contentColor, content = content)
+    }
+}
+
+@Composable
+internal fun IosSkinHost(
+    params: IosSkinParams,
+    modifier: Modifier,
+    content: @Composable (Modifier) -> Unit,
+) {
+    val snapshot = AppThemeSnapshot(
+        scheme = MaterialTheme.colorScheme,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes,
+        contentColor = LocalContentColor.current,
+    )
+    // GitHunt handles its own window insets, so Glasmio's cut-out repair stays off.
+    CompositionLocalProvider(LocalGlasmioDisplayCutoutFixEnabled provides false) {
+        GlasmioIconProvider(symbolTypeface = null) {
+            GlasmioTheme(isDark = params.darkTheme) {
+                IosSkinBody(params, modifier, snapshot, content)
+            }
+        }
+    }
+}
+
+private fun tabItems(selected: AppTab): List<GlasmioTabItem<String>> = listOf(
+    GlasmioTabItem(AppTab.Home.name, "Home", if (selected == AppTab.Home) SfSymbol.HouseFilled else SfSymbol.House),
+    GlasmioTabItem(AppTab.Discover.name, "Explore", if (selected == AppTab.Discover) SfSymbol.SafariFilled else SfSymbol.Safari),
+    GlasmioTabItem(AppTab.Profile.name, "Profile", SfSymbol.PersonFilled),
+)
+
+@Composable
+private fun IosSkinBody(
+    params: IosSkinParams,
+    modifier: Modifier,
+    theme: AppThemeSnapshot,
+    content: @Composable (Modifier) -> Unit,
+) {
+    val layoutDirection = LocalLayoutDirection.current
+    // The page is recorded into this layer; the glass bar samples it to refract what is behind it.
+    val navigationBackdrop = rememberLayerBackdrop()
+    val bottomBackdrop = rememberSharedGlassBackdrop(navigationBackdrop, navigationBackdrop)
+
+    var searchActive by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    var searchSourceBounds by remember { mutableStateOf<Rect?>(null) }
+    val searchTransition = rememberGlasmioSearchTransition(searchActive)
+
+    val scrollHolder = remember { NavScrollHolder() }
+    val navigationScroll = rememberGlasmioNavigationScrollState(
+        scrollState = scrollHolder.state,
+        enabled = !searchActive,
+    )
+
+    // The existing GitHunt AI search, unchanged. Only its box is Glasmio's now.
+    val ai = rememberAiSearchState()
+    val clips = rememberClipState(params.userId)
+
+    // Glasmio 0.1.6 only has the portrait bar. The landscape style (glasmioNavigationBarStyle and
+    // friends) was added to Glasmio's main branch after that release, so it is not used here.
+    val barInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Bottom))
+    val barMargin = 8.dp
+    // How much of the page's bottom the bar covers, so lists can scroll their last item clear of it.
+    val bottomPadding = barInsets.asPaddingValues().calculateBottomPadding() + NavigationBarSurfaceHeight + barMargin
+
+    val onSelected: (String) -> Unit = { key ->
+        if (key == SearchKey) {
+            searchActive = true
+        } else {
+            AppTab.entries.firstOrNull { it.name == key }?.let(params.onSelect)
+        }
+    }
+
+    GlasmioFloatingSearch(
+        active = searchActive,
+        query = query,
+        onQueryChange = { query = it },
+        onSearch = { text ->
+            ai.input = text
+            ai.submit()
+        },
+        onDismiss = {
+            searchActive = false
+            ai.clear()
+        },
+        placeholder = "Search repositories, users or ask GitHunt AI",
+        cancelLabel = "Cancel",
+        modifier = modifier,
+        backdrop = navigationBackdrop,
+        handleBack = true,
+        transition = searchTransition,
+        sourceBoundsInWindow = searchSourceBounds,
+        results = { padding ->
+            AppTheme(theme) { IosAiResults(ai, clips, padding) }
+        },
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize()
+                    .layerBackdrop(navigationBackdrop, reuseContent = true)
+                    .trackBackdropPosition(navigationBackdrop)
+                    .background(theme.scheme.background),
+            ) {
+                AppTheme(theme) {
+                    CompositionLocalProvider(
+                        LocalNavScrollHolder provides scrollHolder,
+                        LocalNavOverlayInset provides bottomPadding,
+                    ) {
+                        content(Modifier.fillMaxSize().nestedScroll(navigationScroll.nestedScrollConnection))
+                    }
+                }
+            }
+
+            val searchMorph = searchTransition.progressState.value.coerceIn(0f, 1f)
+            if (!searchActive || searchMorph > 0f) {
+                GlasmioBackdropProvider(bottomBackdrop) {
+                    val horizontalMargin = 20.dp
+                    GlasmioNavigationBarWithTrailingItem(
+                        items = tabItems(params.selected),
+                        trailingItem = GlasmioTabItem(SearchKey, "Search", SfSymbol.Search),
+                        selectedKey = if (searchActive) SearchKey else params.selected.name,
+                        onSelected = onSelected,
+                        onReselect = onSelected,
+                        onExpand = navigationScroll::expand,
+                        compactProgress = navigationScroll.compactProgress,
+                        detachTrailingItem = true,
+                        backdrop = bottomBackdrop,
+                        onItemBoundsChanged = { key, bounds -> if (key == SearchKey) searchSourceBounds = bounds },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .graphicsLayer {
+                                alpha = 1f - searchMorph
+                                val scale = 1f - 0.08f * searchMorph
+                                scaleX = scale
+                                scaleY = scale
+                                transformOrigin = TransformOrigin(
+                                    if (layoutDirection == LayoutDirection.Rtl) 0f else 1f,
+                                    1f,
+                                )
+                            }
+                            .fillMaxWidth()
+                            .padding(horizontal = horizontalMargin)
+                            .padding(bottom = barMargin)
+                            .glasmioNavigationScrollHint(navigationScroll.scrollHintProgress)
+                            .windowInsetsPadding(barInsets),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The AI search's conversation and results, in the floating search's results area. It is the same
+ * AiSearchState the Home search box uses: the same replies, the same "Search for this repo" link
+ * and the same repo cards. Press the search key on the keyboard to ask.
+ */
+@Composable
+private fun IosAiResults(state: AiSearchState, clips: ClipState, padding: PaddingValues) {
+    val direction = LocalLayoutDirection.current
+    val listState = rememberLazyListState()
+
+    // Ask the server which of the found repos are already clipped, so the cards show it.
+    val found = state.messages.sumOf { it.block?.items?.size ?: 0 }
+    LaunchedEffect(found) {
+        state.messages.forEach { message -> message.block?.items?.let { clips.sync(it) } }
+    }
+    // Keep the newest reply in view.
+    LaunchedEffect(state.messages.size) {
+        if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.lastIndex)
+    }
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = padding.calculateStartPadding(direction) + 16.dp,
+            end = padding.calculateEndPadding(direction) + 16.dp,
+            top = padding.calculateTopPadding() + 8.dp,
+            bottom = padding.calculateBottomPadding() + 8.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (!state.hasConversation) {
+            item(key = "ai-hint") {
+                Text(
+                    text = "Press search on the keyboard to ask GitHunt AI or find a repo.",
+                    fontFamily = LocalGhMono.current,
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                )
+            }
+        }
+        items(state.messages, key = { it.id }) { message ->
+            if (message.role == "user") {
+                ChatBubble(isUser = true, text = message.content)
+            } else if (message.content.isNotBlank()) {
+                val pending = message.pending
+                ChatBubble(
+                    isUser = false,
+                    text = message.content,
+                    isError = message.isError,
+                    animate = message.animate,
+                    onAnimationDone = { state.finishAnimation(message.id) },
+                ) {
+                    if (pending != null) {
+                        val busy = message.block != null
+                        Text(
+                            text = when {
+                                message.block?.loading == true -> "Searching\u2026"
+                                busy -> "Searched \u2014 see results below"
+                                else -> "Search for this repo  \u203A"
+                            },
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (busy) 0.6f else 1f),
+                            textDecoration = if (busy) TextDecoration.None else TextDecoration.Underline,
+                            modifier = Modifier
+                                .padding(top = 8.dp)
+                                .clickable(enabled = !busy) { state.runSearch(message.id, pending) },
+                        )
+                    }
+                }
+            }
+        }
+        if (state.loading) item(key = "ai-typing") { TypingBubble() }
+        aiSearchResults(state, clips)
+    }
+}

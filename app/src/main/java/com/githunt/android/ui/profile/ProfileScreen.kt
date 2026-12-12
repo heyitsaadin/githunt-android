@@ -99,6 +99,7 @@ fun ProfileScreen(
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val listState = rememberLazyListState()
+    com.githunt.android.ui.ios.RegisterNavScroll(listState)
     val base = remember { BuildConfig.API_BASE_URL.trimEnd('/') }
     val accent = if (isSystemInDarkTheme()) AccentDark else AccentLight
     var handledTick by rememberSaveable { mutableStateOf(scrollToTopTick) }

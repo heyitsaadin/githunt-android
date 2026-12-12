@@ -160,6 +160,7 @@ private fun SettingsPages(
             "manage" -> ManageAccountScreen(user = user, vm = viewModel, onBack = { pop() }, onSignOut = onSignOut)
             "language" -> LanguageScreen(prefs = viewModel.prefs, onBack = { pop() })
             "navigation" -> NavigationScreen(prefs = viewModel.prefs, onBack = { pop() })
+            "appearance-skin" -> AppearanceScreen(prefs = viewModel.prefs, onBack = { pop() })
             "personalization" -> PersonalizationScreen(vm = viewModel, onBack = { pop() })
             "notifications" -> NotificationsScreen(vm = viewModel, onBack = { pop() })
             "api" -> ApiConnectionScreen(onBack = { pop() }, onNavigate = { push(it) })
@@ -274,6 +275,7 @@ private fun SettingsHome(
     val theme by prefs.theme.collectAsStateWithLifecycle()
     val language by prefs.language.collectAsStateWithLifecycle()
     val navStyle by prefs.navStyle.collectAsStateWithLifecycle()
+    val skin by prefs.appearanceSkin.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     var confirmLogout by remember { mutableStateOf(false) }
 
@@ -315,7 +317,7 @@ private fun SettingsHome(
             entries = listOf(
                 Entry("appearance", "appearance theme dark mode light mode display amoled black pure black") {
                     SettingsPickerRow(
-                        title = "Appearance",
+                        title = "Theme",
                         subtitle = theme.label,
                         icon = SettingsIcons.Brightness,
                     ) {
@@ -326,6 +328,15 @@ private fun SettingsHome(
                             label = { it.short },
                         )
                     }
+                },
+                Entry("appearance-skin", "appearance skin look style ios android liquid glass ${skin.label}") {
+                    SettingsRow(
+                        title = "Appearance",
+                        subtitle = skin.label,
+                        icon = SettingsIcons.Tune,
+                        onClick = { onNavigate("appearance-skin") },
+                        trailing = { ChevronTrailing() },
+                    )
                 },
                 Entry("language", "translation language translate $languageLabel") {
                     SettingsRow(
