@@ -51,7 +51,7 @@ fun LanguageScreen(prefs: AppPreferences, onBack: () -> Unit) {
                         title = language.label,
                         selected = selected == language.code,
                         onClick = { prefs.setLanguage(language.code) },
-                        trailing = { RadioButton(selected = selected == language.code, onClick = null) },
+                        trailing = { SettingsChoiceMark(selected = selected == language.code) },
                     )
                 }
             }
