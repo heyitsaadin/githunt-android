@@ -7,6 +7,7 @@ import coil.ImageLoaderFactory
 import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import coil.decode.SvgDecoder
+import com.githunt.android.crash.CrashLog
 import com.githunt.android.data.profile.DataUriMapper
 import com.githunt.android.di.AppContainer
 
@@ -17,6 +18,7 @@ class GitHuntApp : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         container = AppContainer(this)
     }
 

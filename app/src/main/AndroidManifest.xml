@@ -44,5 +44,10 @@
                     android:pathPrefix="/api/auth/verify-email" />
             </intent-filter>
         </activity>
+
+        <!-- Shows the saved crash log on the launch after a crash (see crash/CrashLog.kt). -->
+        <activity
+            android:name=".crash.CrashReportActivity"
+            android:exported="false" />
     </application>
 </manifest>
