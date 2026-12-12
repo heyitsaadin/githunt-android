@@ -262,6 +262,10 @@ fun SettingsGroup(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsGroup(modifier, content)
+        return
+    }
     CompositionLocalProvider(LocalInSettingsGroup provides true) {
         Column(
             modifier = modifier
