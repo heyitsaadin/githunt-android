@@ -40,10 +40,6 @@ import io.github.neoruaa.glasmio.ui.*
 
 private const val HomeTitle = "GitHunt"
 
-// Glass needs colour behind it to show; on a flat page it looks like a plain card.
-private val LightWallpaper = listOf(Color(0xFFB99A78), Color(0xFFF1E3D0), Color(0xFFD8C3B4), Color(0xFFA9A6BC))
-private val DarkWallpaper = listOf(Color(0xFF3B2A1E), Color(0xFF6A4E3A), Color(0xFF2E2833), Color(0xFF121218))
-
 /**
  * Home in the iOS appearance, built from Glasmio's own page parts: the large title that collapses,
  * the progressive blur under the top bar, pull to refresh, and the glass toolbar pill whose menu
