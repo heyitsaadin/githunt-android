@@ -249,7 +249,6 @@ private fun IosSkinBody(
                         onReselect = onSelected,
                         onExpand = navigationScroll::expand,
                         compactProgress = navigationScroll.compactProgress,
-                        style = barStyle,
                         detachTrailingItem = true,
                         backdrop = bottomBackdrop,
                         onItemBoundsChanged = { key, bounds -> if (key == SearchKey) searchSourceBounds = bounds },
