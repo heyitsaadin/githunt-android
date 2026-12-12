@@ -316,7 +316,116 @@ fun FeedScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                     }
+    }
+}
+
+/** The page around the feed list: Glasmio's in the iOS appearance, GitHunt's own otherwise. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FeedShell(
+    iosSkin: Boolean,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    refreshing: Boolean,
+    onRefresh: () -> Unit,
+    bars: ScrollBarsState,
+    darkTheme: Boolean,
+    onToggleTheme: (Boolean) -> Unit,
+    onOpenNotifications: () -> Unit,
+    onOpenClips: () -> Unit,
+    onOpenSettings: () -> Unit,
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+) {
+    val navInset = com.githunt.android.ui.components.LocalNavOverlayInset.current
+    if (iosSkin) {
+        com.githunt.android.ui.ios.IosFeedPage(
+            listState = listState,
+            refreshing = refreshing,
+            onRefresh = onRefresh,
+            bottomInset = navInset,
+            darkTheme = darkTheme,
+            onToggleTheme = onToggleTheme,
+            onOpenNotifications = onOpenNotifications,
+            onOpenClips = onOpenClips,
+            onOpenSettings = onOpenSettings,
+            content = content,
+        )
+        return
+    }
+
+    val scheme = MaterialTheme.colorScheme
+    var menuExpanded by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(scheme.background),
+        ) {
+            // Top bar: grey, and it runs up behind the status bar. The status bar strip always
+            // stays; the bar itself slides away while scrolling down the feed (ScrollBars.kt).
+            Spacer(
+                Modifier
+                    .fillMaxWidth()
+                    .background(scheme.surfaceVariant)
+                    .statusBarsPadding(),
+            )
+            Box(modifier = bars.collapseModifier(slideUp = true)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(scheme.surfaceVariant)
+                        .padding(horizontal = MenuBarPadding, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Wordmark(size = 26.sp)
+                    IconButton(
+                        onClick = { menuExpanded = true },
+                        modifier = Modifier.size(MenuButtonSize),
+                    ) {
+                        Canvas(Modifier.size(width = 22.dp, height = 18.dp)) {
+                            val stroke = 2.dp.toPx()
+                            drawLine(
+                                color = scheme.onSurface,
+                                start = Offset(size.width * 0.08f, size.height * 0.30f),
+                                end = Offset(size.width * 0.92f, size.height * 0.30f),
+                                strokeWidth = stroke,
+                                cap = StrokeCap.Round,
+                            )
+                            drawLine(
+                                color = scheme.onSurface,
+                                start = Offset(size.width * 0.08f, size.height * 0.72f),
+                                end = Offset(size.width * 0.68f, size.height * 0.72f),
+                                strokeWidth = stroke,
+                                cap = StrokeCap.Round,
+                            )
+                        }
+                    }
                 }
+            }
+
+            val pullState = rememberPullToRefreshState()
+            PullToRefreshBox(
+                isRefreshing = refreshing,
+                onRefresh = onRefresh,
+                state = pullState,
+                indicator = {
+                    GhPullIndicator(
+                        state = pullState,
+                        isRefreshing = refreshing,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize().nestedScroll(bars.connection),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp + navInset),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    content = content,
+                )
             }
         }
 
