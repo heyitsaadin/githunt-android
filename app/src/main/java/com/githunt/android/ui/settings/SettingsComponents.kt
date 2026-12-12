@@ -568,6 +568,13 @@ fun SettingsField(
     maxLength: Int? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsField(
+            label, value, onValueChange, modifier, hint, placeholder,
+            password, enabled, singleLine, minLines, maxLength,
+        )
+        return
+    }
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
