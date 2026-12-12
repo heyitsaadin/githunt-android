@@ -346,7 +346,13 @@ private fun TabsWithDock(
     modifier: Modifier,
     content: @Composable (Modifier) -> Unit,
     dock: @Composable () -> Unit,
+    ios: IosSkinParams? = null,
 ) {
+    if (ios != null) {
+        // The iOS appearance brings its own Glasmio bar and search, so the dock above is not used.
+        IosSkinHost(params = ios, modifier = modifier, content = content)
+        return
+    }
     if (overlay) {
         val inset = IosNavOverlayHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         // The page is drawn into a layer as well as to the screen, so the glass bar can draw a
