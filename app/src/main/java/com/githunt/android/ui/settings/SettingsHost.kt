@@ -317,7 +317,7 @@ private fun SettingsHome(
             entries = listOf(
                 Entry("appearance", "appearance theme dark mode light mode display amoled black pure black") {
                     SettingsPickerRow(
-                        title = "Appearance",
+                        title = "Theme",
                         subtitle = theme.label,
                         icon = SettingsIcons.Brightness,
                     ) {
