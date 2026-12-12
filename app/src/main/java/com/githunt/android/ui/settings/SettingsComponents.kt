@@ -517,6 +517,10 @@ fun SettingsCallout(
     modifier: Modifier = Modifier,
     iconTint: Color = MaterialTheme.colorScheme.onBackground,
 ) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsCallout(iconPath, title, body, modifier, iconTint)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(24.dp)
     Row(
