@@ -146,6 +146,10 @@ fun SettingsScaffold(
     onBack: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsScaffold(title, onBack, content)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     // When the host provides page state, the scroll position and the collapsed title survive the
     // page being left and returned to. Without it the page keeps its own state, as before.
