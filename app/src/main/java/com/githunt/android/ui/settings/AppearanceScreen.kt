@@ -85,6 +85,6 @@ private fun SkinOption(skin: AppearanceSkin, selected: Boolean, enabled: Boolean
                 color = scheme.onSurfaceVariant,
             )
         }
-        RadioButton(selected = selected, onClick = null, enabled = enabled)
+        SettingsChoiceMark(selected = selected, enabled = enabled)
     }
 }
