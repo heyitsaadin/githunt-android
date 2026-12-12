@@ -194,9 +194,8 @@ fun RepoCard(
 
     // No whole-card click: it would fight the README text and links. Like the website,
     // GitHub opens from the button and the preview image.
-    // Solid while something tall or a video is open: a glass layer that size is costly, long text
-    // reads better on a plain surface, and the video surface doesn't like extra layers.
-    val glass = LocalCardGlass.current?.takeUnless { videoPlaying || expanded || askOpen }
+    // Solid only while a video plays: its surface doesn't like extra layers.
+    val glass = LocalCardGlass.current?.takeUnless { videoPlaying }
     val surface = if (glass != null) {
         glass(shape)
     } else {
