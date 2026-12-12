@@ -186,7 +186,10 @@ private fun SettingsPages(
 
 /** Where one settings page is scrolled to, and how far its large title has collapsed. */
 @Stable
-internal class SettingsPageState(val scroll: ScrollState, val topBar: TopAppBarState)
+internal class SettingsPageState(val scroll: ScrollState, val topBar: TopAppBarState) {
+    /** The iOS appearance scrolls a lazy list instead of [scroll]. */
+    val list = androidx.compose.foundation.lazy.LazyListState()
+}
 
 /** Provided per page by [SettingsHost]; [SettingsScaffold] falls back to its own state without it. */
 internal val LocalSettingsPageState = compositionLocalOf<SettingsPageState?> { null }
