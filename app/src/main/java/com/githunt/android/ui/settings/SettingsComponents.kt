@@ -477,6 +477,10 @@ fun AvatarCircle(url: String?, size: Dp = 40.dp) {
 
 @Composable
 fun SettingsNote(text: String, modifier: Modifier = Modifier, error: Boolean = false) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsText(text, modifier, error)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     Text(
         text = text,
