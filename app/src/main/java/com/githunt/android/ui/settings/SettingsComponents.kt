@@ -429,6 +429,10 @@ fun SettingsPickerRow(
 
 @Composable
 fun ChevronTrailing() {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosChevron()
+        return
+    }
     PathIcon(
         pathData = NavIcons.ChevronRight,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
