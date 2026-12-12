@@ -209,80 +209,24 @@ fun FeedScreen(
         onRefreshUser(false)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(scheme.background),
-        ) {
-            // Top bar: grey, and it runs up behind the status bar. The status bar strip always
-            // stays; the bar itself slides away while scrolling down the feed (ScrollBars.kt).
-            Spacer(
-                Modifier
-                    .fillMaxWidth()
-                    .background(scheme.surfaceVariant)
-                    .statusBarsPadding(),
-            )
-            Box(modifier = bars.collapseModifier(slideUp = true)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(scheme.surfaceVariant)
-                    .padding(horizontal = MenuBarPadding, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Wordmark(size = 26.sp)
-                IconButton(
-                    onClick = { menuExpanded = true },
-                    modifier = Modifier.size(MenuButtonSize),
-                ) {
-                    Canvas(Modifier.size(width = 22.dp, height = 18.dp)) {
-                        val stroke = 2.dp.toPx()
-                        drawLine(
-                            color = scheme.onSurface,
-                            start = Offset(size.width * 0.08f, size.height * 0.30f),
-                            end = Offset(size.width * 0.92f, size.height * 0.30f),
-                            strokeWidth = stroke,
-                            cap = StrokeCap.Round,
-                        )
-                        drawLine(
-                            color = scheme.onSurface,
-                            start = Offset(size.width * 0.08f, size.height * 0.72f),
-                            end = Offset(size.width * 0.68f, size.height * 0.72f),
-                            strokeWidth = stroke,
-                            cap = StrokeCap.Round,
-                        )
-                    }
-                }
-            }
-            }
+    // The iOS appearance provides this holder; it is absent in the Android appearance.
+    val iosSkin = com.githunt.android.ui.ios.LocalNavScrollHolder.current != null
 
-            val pullState = rememberPullToRefreshState()
-            PullToRefreshBox(
-                isRefreshing = feed.refreshing,
-                onRefresh = {
-                    railStore?.reset()
-                    onRefreshFeed()
-                },
-                state = pullState,
-                indicator = {
-                    GhPullIndicator(
-                        state = pullState,
-                        isRefreshing = feed.refreshing,
-                        modifier = Modifier.align(Alignment.TopCenter),
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize().nestedScroll(bars.connection),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp + com.githunt.android.ui.components.LocalNavOverlayInset.current),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+    FeedShell(
+        iosSkin = iosSkin,
+        listState = listState,
+        refreshing = feed.refreshing,
+        onRefresh = {
+            railStore?.reset()
+            onRefreshFeed()
+        },
+        bars = bars,
+        darkTheme = darkTheme,
+        onToggleTheme = onToggleTheme,
+        onOpenNotifications = onOpenNotifications,
+        onOpenClips = onOpenClips,
+        onOpenSettings = onOpenSettings,
+    ) {
                     if (!user.emailVerified) {
                         item(key = "confirm-email") {
                             ConfirmEmailBanner(home = home, onRefreshUser = onRefreshUser, onResend = onResend)
