@@ -73,15 +73,19 @@ internal fun IosFeedPage(
                 GlasmioIconButton(onClick = { onToggleTheme(!darkTheme) }) {
                     SfIcon(themeIcon, if (darkTheme) "Light appearance" else "Dark appearance")
                 }
-                GlasmioMenu(
-                    expanded = menuOpen,
-                    onExpandedChange = { menuOpen = it },
-                    itemCount = 3,
-                    anchor = { open -> GlasmioIconButton(open) { SfIcon("ellipsis", "Menu") } },
-                ) { backdrop, close ->
-                    GlasmioMenuItem("Notifications", { close(); onOpenNotifications() }, systemName = "bell", backdrop = backdrop)
-                    GlasmioMenuItem("Clipped repos", { close(); onOpenClips() }, systemName = "bookmark", backdrop = backdrop)
-                    GlasmioMenuItem("Settings", { close(); onOpenSettings() }, systemName = "gearshape", backdrop = backdrop)
+                // The pinned page's top bar provides the glass backdrop but not the blur one the
+                // menu also reads, and Glasmio throws without it. Both sample the page layer.
+                CompositionLocalProvider(LocalBlurBackdrop provides LocalGlassBackdrop.current) {
+                    GlasmioMenu(
+                        expanded = menuOpen,
+                        onExpandedChange = { menuOpen = it },
+                        itemCount = 3,
+                        anchor = { open -> GlasmioIconButton(open) { SfIcon("ellipsis", "Menu") } },
+                    ) { backdrop, close ->
+                        GlasmioMenuItem("Notifications", { close(); onOpenNotifications() }, systemName = "bell", backdrop = backdrop)
+                        GlasmioMenuItem("Clipped repos", { close(); onOpenClips() }, systemName = "bookmark", backdrop = backdrop)
+                        GlasmioMenuItem("Settings", { close(); onOpenSettings() }, systemName = "gearshape", backdrop = backdrop)
+                    }
                 }
             },
         ) { padding ->
