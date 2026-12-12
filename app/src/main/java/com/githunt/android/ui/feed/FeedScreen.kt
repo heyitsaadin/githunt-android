@@ -122,6 +122,7 @@ fun FeedScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     val listState = rememberLazyListState()
+    com.githunt.android.ui.ios.RegisterNavScroll(listState)
     var menuExpanded by remember { mutableStateOf(false) }
     val aiSearch = rememberAiSearchState()
 
