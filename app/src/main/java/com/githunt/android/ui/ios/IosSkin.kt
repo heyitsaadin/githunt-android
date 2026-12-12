@@ -182,14 +182,12 @@ private fun IosSkinBody(
     val ai = rememberAiSearchState()
     val clips = rememberClipState(params.userId)
 
-    val barStyle = glasmioNavigationBarStyle()
-    val safeInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Bottom))
-    val barInsets = if (barStyle == GlasmioNavigationBarStyle.Horizontal) {
-        safeInsets.only(WindowInsetsSides.Bottom)
-    } else safeInsets
-    val barMargin = glasmioNavigationBarBottomMargin(barInsets)
+    // Glasmio 0.1.6 only has the portrait bar. The landscape style (glasmioNavigationBarStyle and
+    // friends) was added to Glasmio's main branch after that release, so it is not used here.
+    val barInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Bottom))
+    val barMargin = 8.dp
     // How much of the page's bottom the bar covers, so lists can scroll their last item clear of it.
-    val bottomPadding = barInsets.asPaddingValues().calculateBottomPadding() + barStyle.surfaceHeight + barMargin
+    val bottomPadding = barInsets.asPaddingValues().calculateBottomPadding() + NavigationBarSurfaceHeight + barMargin
 
     val onSelected: (String) -> Unit = { key ->
         if (key == SearchKey) {
