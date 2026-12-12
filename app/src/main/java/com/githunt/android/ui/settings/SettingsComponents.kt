@@ -494,6 +494,10 @@ fun SettingsNote(text: String, modifier: Modifier = Modifier, error: Boolean = f
 
 @Composable
 fun SettingsBody(text: String, modifier: Modifier = Modifier) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsText(text, modifier)
+        return
+    }
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
