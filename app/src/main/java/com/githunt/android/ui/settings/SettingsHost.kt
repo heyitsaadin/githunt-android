@@ -329,6 +329,15 @@ private fun SettingsHome(
                         )
                     }
                 },
+                Entry("appearance-skin", "appearance skin look style ios android liquid glass ${skin.label}") {
+                    SettingsRow(
+                        title = "Appearance",
+                        subtitle = skin.label,
+                        icon = SettingsIcons.Tune,
+                        onClick = { onNavigate("appearance-skin") },
+                        trailing = { ChevronTrailing() },
+                    )
+                },
                 Entry("language", "translation language translate $languageLabel") {
                     SettingsRow(
                         title = "Translation Language",
