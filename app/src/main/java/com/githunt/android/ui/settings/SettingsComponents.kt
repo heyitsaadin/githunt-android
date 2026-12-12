@@ -699,6 +699,10 @@ fun ConfirmDialog(
     cancelLabel: String = "Cancel",
     destructive: Boolean = false,
 ) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosConfirmDialog(title, text, confirmLabel, onConfirm, onDismiss, cancelLabel, destructive)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = onDismiss,
