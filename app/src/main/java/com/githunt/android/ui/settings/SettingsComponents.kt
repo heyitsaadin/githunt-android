@@ -217,6 +217,10 @@ fun SettingsSection(
     first: Boolean = false,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsSection(title, modifier, description, content)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     Column(modifier = modifier.fillMaxWidth()) {
         Column(
