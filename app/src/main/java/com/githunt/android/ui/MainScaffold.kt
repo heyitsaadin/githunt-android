@@ -231,6 +231,16 @@ fun MainScaffold(
                     // the page mid-transition and made leaving Settings look like a sudden jump.
                     else -> TabsWithDock(
                         overlay = navStyle == NavStyle.Ios,
+                        ios = if (useIosSkin) {
+                            IosSkinParams(
+                                selected = tab,
+                                onSelect = onIosSelect,
+                                userId = user.id,
+                                darkTheme = darkTheme,
+                            )
+                        } else {
+                            null
+                        },
                         modifier = Modifier
                             .fillMaxSize()
                             .background(scheme.background),
