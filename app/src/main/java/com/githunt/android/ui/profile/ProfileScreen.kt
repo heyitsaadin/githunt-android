@@ -481,7 +481,15 @@ private fun ProfileHeader(
             }
 
             // Content filter chips: the active one gets a soft tinted pill.
-            Row(
+            if (LocalIosSettings.current) {
+                com.githunt.android.ui.components.GhSegmentedPicker(
+                    items = tabs,
+                    selected = selected,
+                    onSelect = onSelectTab,
+                    label = { it.label },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
+                )
+            } else Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
