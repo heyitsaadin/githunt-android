@@ -723,6 +723,35 @@ private fun ProfilePostCard(post: ProfilePost) {
 }
 
 
+/** About and GitHub as an iOS grouped list. */
+@Composable
+private fun IosAbout(user: User, onEdit: () -> Unit, onGithub: () -> Unit) {
+    val bio = user.bio?.takeIf { it.isNotBlank() }
+    SettingsSection(title = "About", modifier = Modifier.padding(top = 20.dp)) {
+        SettingsGroup {
+            Text(
+                text = bio ?: "Add a bio so people know who you are.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (bio != null) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+            )
+            SettingsRow(title = "Edit bio", icon = NavIcons.Edit, onClick = onEdit, trailing = { ChevronTrailing() })
+            if (user.githubUsername != null) {
+                SettingsRow(
+                    title = "@${user.githubUsername}",
+                    icon = NavIcons.Code,
+                    onClick = onGithub,
+                    trailing = { ChevronTrailing() },
+                )
+            }
+        }
+    }
+}
+
 /**
  * Matches the web profile's cover-photo storage format.
  * /profile/edit uses FileReader.readAsDataURL(), so background_url can be a
