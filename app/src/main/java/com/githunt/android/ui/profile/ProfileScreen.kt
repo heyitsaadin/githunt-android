@@ -325,6 +325,7 @@ private fun ProfileHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(coverHeight)
+                .then(if (coverBackdrop != null) Modifier.layerBackdrop(coverBackdrop) else Modifier)
                 .background(Brush.linearGradient(listOf(scheme.outline, scheme.surface))),
         ) {
             if (coverImageModel != null) {
