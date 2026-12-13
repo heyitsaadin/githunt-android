@@ -596,6 +596,20 @@ private fun ActionButton(
     bordered: Boolean,
     onClick: () -> Unit,
 ) {
+    if (LocalIosSettings.current) {
+        com.githunt.android.ui.settings.SettingsButton(
+            text = text,
+            onClick = onClick,
+            modifier = modifier,
+            kind = if (bordered) {
+                com.githunt.android.ui.settings.ButtonKind.Outlined
+            } else {
+                com.githunt.android.ui.settings.ButtonKind.Primary
+            },
+            leading = { PathIcon(pathData = icon, tint = LocalContentColor.current, iconSize = 18.dp) },
+        )
+        return
+    }
     val shape = RoundedCornerShape(10.dp)
     Row(
         modifier = modifier
