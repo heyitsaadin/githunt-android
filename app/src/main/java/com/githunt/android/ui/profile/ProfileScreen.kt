@@ -107,6 +107,13 @@ fun ProfileScreen(
     onEditProfile: () -> Unit,
     scrollToTopTick: Int = 0,
 ) {
+    // In the iOS appearance, draw this same screen again inside Glasmio's theme.
+    if (com.githunt.android.ui.ios.LocalNavScrollHolder.current != null && !LocalIosSettings.current) {
+        com.githunt.android.ui.settings.IosSettingsTheme {
+            ProfileScreen(user, viewModel, onRefreshUser, onOpenSettings, onEditProfile, scrollToTopTick)
+        }
+        return
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
