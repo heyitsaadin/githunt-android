@@ -105,6 +105,21 @@ internal fun IosSettingsTheme(content: @Composable () -> Unit) {
     }
 }
 
+/** Wraps one settings page, in Glasmio's theme when the iOS appearance is on. */
+@Composable
+internal fun SettingsPageFrame(
+    prefs: com.githunt.android.data.settings.AppPreferences,
+    page: SettingsPageState,
+    content: @Composable () -> Unit,
+) {
+    val skin by prefs.appearanceSkin.collectAsState()
+    val ios = skin == com.githunt.android.data.settings.AppearanceSkin.Ios &&
+        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    CompositionLocalProvider(LocalSettingsPageState provides page) {
+        if (ios) IosSettingsTheme(content) else content()
+    }
+}
+
 @Composable
 internal fun IosSettingsScaffold(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val page = LocalSettingsPageState.current
