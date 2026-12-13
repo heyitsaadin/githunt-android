@@ -561,7 +561,11 @@ private fun ProfileHeader(
                 .statusBarsPadding()
                 .padding(12.dp),
         ) {
-            Box(
+            if (coverBackdrop != null) {
+                CompositionLocalProvider(LocalGlassBackdrop provides coverBackdrop) {
+                    GlasmioIconButton(onSettings) { SfIcon("gearshape", "Settings") }
+                }
+            } else Box(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
