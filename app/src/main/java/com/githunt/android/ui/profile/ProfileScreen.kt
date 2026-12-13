@@ -415,7 +415,9 @@ private fun ProfileHeader(
             }
 
             // About
-            Column(
+            if (LocalIosSettings.current) {
+                IosAbout(user, onEdit, onGithub)
+            } else Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp, top = 28.dp),
