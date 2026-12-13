@@ -316,6 +316,9 @@ private fun ProfileHeader(
         }
     }
 
+    // The glass Settings button samples the cover. The button is not part of that layer.
+    val coverBackdrop = if (LocalIosSettings.current) rememberLayerBackdrop() else null
+
     Box(modifier = Modifier.fillMaxWidth()) {
         // Cover: the person's photo, or a soft grey gradient. Dark fade at the top keeps the status bar readable.
         Box(
