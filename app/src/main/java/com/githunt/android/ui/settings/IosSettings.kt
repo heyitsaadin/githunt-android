@@ -58,6 +58,25 @@ import io.github.neoruaa.glasmio.ui.*
 
 private val LocalInIosGroup = compositionLocalOf { false }
 
+private val LocalAppScheme = compositionLocalOf<androidx.compose.material3.ColorScheme?> { null }
+
+/** Draws [content] in the app's normal colours and controls (repo and post cards keep their design). */
+@Composable
+internal fun AppStyled(content: @Composable () -> Unit) {
+    val app = LocalAppScheme.current
+    if (app == null) {
+        content()
+    } else {
+        MaterialTheme(colorScheme = app, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+            CompositionLocalProvider(
+                LocalIosSettings provides false,
+                LocalContentColor provides app.onBackground,
+                content = content,
+            )
+        }
+    }
+}
+
 /** Glasmio's theme and backdrop around one settings page, with the app's colours set to iOS ones. */
 @Composable
 internal fun IosSettingsTheme(content: @Composable () -> Unit) {
