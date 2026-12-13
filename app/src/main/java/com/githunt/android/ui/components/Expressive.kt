@@ -103,6 +103,18 @@ fun GhSwitch(
 ) {
     val scheme = MaterialTheme.colorScheme
     val tick = rememberTick()
+    if (LocalIosSettings.current) {
+        io.github.neoruaa.glasmio.ui.GlasmioSwitch(
+            checked = checked,
+            onCheckedChange = { value ->
+                tick()
+                onCheckedChange?.invoke(value)
+            },
+            modifier = modifier,
+            enabled = enabled && onCheckedChange != null,
+        )
+        return
+    }
     Switch(
         checked = checked,
         onCheckedChange = if (onCheckedChange == null) {
