@@ -150,6 +150,11 @@ fun DiscoverScreen(
         }
     }
 
+    if (com.githunt.android.ui.ios.LocalNavScrollHolder.current != null) {
+        IosDiscover(viewModel, listState)
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
