@@ -145,7 +145,7 @@ private fun SettingsPages(
         val route = current.substringAfterLast(',')
         // Held for as long as this content is on screen, including while it animates out.
         val page = remember(route) { pageStates.get(route) }
-        CompositionLocalProvider(LocalSettingsPageState provides page) {
+        SettingsPageFrame(viewModel.prefs, page) {
         when (route) {
             "account" -> AccountScreen(onBack = { pop() }, onNavigate = { push(it) })
             "edit-profile" -> EditProfileScreen(
