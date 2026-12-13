@@ -152,6 +152,18 @@ fun <T> GhSegmentedPicker(
 ) {
     val scheme = MaterialTheme.colorScheme
     val tick = rememberTick()
+    if (LocalIosSettings.current) {
+        io.github.neoruaa.glasmio.ui.GlasmioSegmentedControl(
+            items = items.map { it to label(it) },
+            selected = selected,
+            onSelected = { item: T ->
+                if (item != selected) tick()
+                onSelect(item)
+            },
+            modifier = modifier.fillMaxWidth(),
+        )
+        return
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
