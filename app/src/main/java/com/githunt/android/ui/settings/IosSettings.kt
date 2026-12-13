@@ -116,6 +116,7 @@ internal fun IosSettingsTheme(content: @Composable () -> Unit) {
                         CompositionLocalProvider(
                             LocalContentColor provides label,
                             LocalIosSettings provides true,
+                            LocalAppScheme provides app,
                             content = content,
                         )
                     }
