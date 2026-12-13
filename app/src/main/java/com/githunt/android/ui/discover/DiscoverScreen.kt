@@ -79,6 +79,8 @@ import com.githunt.android.ui.components.languageColor
 import com.githunt.android.ui.settings.SettingsGroup
 import com.githunt.android.ui.settings.SettingsRow
 import com.githunt.android.ui.theme.GhMotion
+import io.github.neoruaa.glasmio.glass.*
+import io.github.neoruaa.glasmio.ui.*
 import kotlinx.coroutines.launch
 
 private val LanguageOptions = listOf(
