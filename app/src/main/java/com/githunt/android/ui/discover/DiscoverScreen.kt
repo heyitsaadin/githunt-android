@@ -682,7 +682,7 @@ private fun IosDiscover(viewModel: DiscoverViewModel, listState: androidx.compos
             onRefresh = { viewModel.refresh() },
             bottomInset = com.githunt.android.ui.components.LocalNavOverlayInset.current,
             actions = {
-                io.github.neoruaa.glasmio.glass.GlasmioIconButton(onClick = { viewModel.toggleSearch() }) {
+                GlasmioIconButton(onClick = { viewModel.toggleSearch() }) {
                     io.github.neoruaa.glasmio.icons.SfIcon(
                         if (state.searchOpen) "xmark" else "magnifyingglass",
                         if (state.searchOpen) "Close search" else "Search",
