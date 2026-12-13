@@ -277,7 +277,7 @@ private fun Padded(content: @Composable () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
-        content()
+        AppStyled(content)
     }
 }
 
