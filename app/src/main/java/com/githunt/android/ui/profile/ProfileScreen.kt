@@ -76,6 +76,19 @@ import com.githunt.android.ui.components.RepoCardSkeleton
 import com.githunt.android.ui.components.SkeletonBar
 import com.githunt.android.ui.components.formatCount
 import com.githunt.android.ui.components.relativeTime
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import com.githunt.android.ui.components.LocalIosSettings
+import com.githunt.android.ui.settings.AppStyled
+import com.githunt.android.ui.settings.ChevronTrailing
+import com.githunt.android.ui.settings.SettingsGroup
+import com.githunt.android.ui.settings.SettingsRow
+import com.githunt.android.ui.settings.SettingsSection
+import io.github.neoruaa.glasmio.glass.*
+import io.github.neoruaa.glasmio.glass.render.backdrops.layerBackdrop
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
+import io.github.neoruaa.glasmio.icons.*
+import io.github.neoruaa.glasmio.ui.*
 
 private val AccentLight = Color(0xFF0866FF)
 private val AccentDark = Color(0xFF6EA8FE)
