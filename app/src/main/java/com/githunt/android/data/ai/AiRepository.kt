@@ -61,13 +61,20 @@ data class AiSearchRequest(
     val history: List<AiChatMessage> = emptyList(),
 )
 
-/** [intent] is CHAT, SEARCH or MIXED. [q] / [language] are only set for SEARCH and MIXED. */
+/**
+ * [intent] is CHAT or SEARCH. The server now runs the GitHub search itself: when it did,
+ * [searched] is true and [repos] holds the repo objects it picked, in the same shape /api/github
+ * returns (kept as raw JSON and read into cards by the app). [q] / [language] are only set by the
+ * older server that left the search to the app.
+ */
 @Serializable
 data class AiSearchResponse(
     val intent: String = "SEARCH",
     val q: String = "",
     val language: String = "",
     val reply: String = "",
+    val repos: List<kotlinx.serialization.json.JsonElement> = emptyList(),
+    val searched: Boolean = false,
 )
 
 class AiRepository(
