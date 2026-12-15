@@ -209,6 +209,26 @@ class AiSearchState(
                         loading = false
                         return@launch
                     }
+                    // The server did not attach repos, but the model named some. Show the reply
+                    // without that line right away, a skeleton card under it, then the real card.
+                    if (showRefs.isNotEmpty()) {
+                        val id = nextId++
+                        messages.add(
+                            AiMessage(
+                                id = id,
+                                role = "assistant",
+                                content = spokenText.ifBlank { "Here's what I found." },
+                                query = text,
+                                block = AiSearchBlock(loading = true),
+                                animate = true,
+                            ),
+                        )
+                        loading = false
+                        val found = showRefs.mapNotNull { ref -> repo.findRepo(ref) }
+                        if (myEpoch != epoch) return@launch
+                        update(id) { it.copy(block = AiSearchBlock(items = found)) }
+                        return@launch
+                    }
                     val intent = reply.intent.uppercase()
                     val q = reply.q.trim()
                     val wantsSearch = (intent == "SEARCH" || intent == "MIXED") && q.isNotEmpty()
