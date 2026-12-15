@@ -121,6 +121,58 @@ fun RegisterNavScroll(state: ScrollableState) {
 
 private const val SearchKey = "Search"
 
+/**
+ * A magnifying glass whose ring is open at the top right, with a four-point sparkle filling the
+ * gap. Same idea as SF Symbols' "sparkle.magnifyingglass". Drawn as a vector because Glasmio's
+ * SfSymbol list is fixed; [IosIconResolver] hands it out in place of the "sparkles" symbol.
+ */
+private val SearchSparkleIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "SearchSparkle",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        // Ring (centre 10.5, 12.5, radius 7.3): from just right of the top, round the left and
+        // bottom, up to the right-hand side. The gap between is where the sparkle sits.
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2.1f,
+            strokeLineCap = StrokeCap.Round,
+        ) {
+            moveTo(12.02f, 5.36f)
+            arcTo(7.3f, 7.3f, 0f, true, false, 17.77f, 11.86f)
+        }
+        // Handle, leaving the ring at the lower right.
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2.1f,
+            strokeLineCap = StrokeCap.Round,
+        ) {
+            moveTo(15.66f, 17.66f)
+            lineTo(20.5f, 22.5f)
+        }
+        // Four-point sparkle with curved-in sides.
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(18.4f, 2.1f)
+            quadTo(19.3f, 4.7f, 21.9f, 5.6f)
+            quadTo(19.3f, 6.5f, 18.4f, 9.1f)
+            quadTo(17.5f, 6.5f, 14.9f, 5.6f)
+            quadTo(17.5f, 4.7f, 18.4f, 2.1f)
+            close()
+        }
+    }.build()
+}
+
+/**
+ * Swaps Glasmio's "sparkles" symbol for [SearchSparkleIcon]. The skin uses that symbol for the
+ * search button only; every other name returns null, so Glasmio draws it as usual.
+ */
+private val IosIconResolver = GlasmioIconResolver { systemName ->
+    if (systemName == "sparkles") SearchSparkleIcon else null
+}
+
 /** The app's own Material theme, put back around the pages (Glasmio's theme would replace it). */
 private class AppThemeSnapshot(
     val scheme: ColorScheme,
