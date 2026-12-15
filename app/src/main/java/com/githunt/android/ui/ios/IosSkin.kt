@@ -148,6 +148,30 @@ fun RegisterNavScroll(state: ScrollableState) {
 
 private const val SearchKey = "Search"
 
+/** The arrow on the round send button, like a chat app's. White; the button supplies the colour. */
+private val SendArrowIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "SendArrow",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        path(
+            stroke = SolidColor(Color.White),
+            strokeLineWidth = 2.6f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(12f, 19f)
+            lineTo(12f, 5.5f)
+            moveTo(6f, 11f)
+            lineTo(12f, 5f)
+            lineTo(18f, 11f)
+        }
+    }.build()
+}
+
 /**
  * A magnifying glass whose ring is open at the top right, with a four-point sparkle filling the
  * gap. Same idea as SF Symbols' "sparkle.magnifyingglass". Drawn as a vector because Glasmio's
