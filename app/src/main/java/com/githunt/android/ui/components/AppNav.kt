@@ -155,6 +155,7 @@ fun AppBottomNav(
                         },
                     )
                 }
+                if (onSearch != null) AiSearchTab(onClick = onSearch)
             }
         }
     }
