@@ -124,16 +124,10 @@ fun FeedScreen(
     val listState = rememberLazyListState()
     com.githunt.android.ui.ios.RegisterNavScroll(listState)
     var menuExpanded by remember { mutableStateOf(false) }
-    val aiSearch = rememberAiSearchState()
-
-    // Which repos on Home are clipped. It asks the server about each card as it arrives (feed
-    // pages and AI search results alike), so the bookmark and the menu show the right state.
+    // Which repos on Home are clipped. It asks the server about each card as it arrives, so the
+    // bookmark and the menu show the right state. (AI search now lives in the bottom navigation.)
     val clips = rememberClipState(user.id)
     LaunchedEffect(feed.items) { clips.sync(feed.items.filterIsInstance<RepoItem>()) }
-    LaunchedEffect(aiSearch, clips) {
-        snapshotFlow { aiSearch.messages.flatMap { it.block?.items.orEmpty() } }
-            .collect { clips.sync(it) }
-    }
 
     // Repos marked "Not interested" leave the feed at once. The server also stops sending them
     // (for about three weeks) and scores down similar repos, so a refresh keeps them gone.
