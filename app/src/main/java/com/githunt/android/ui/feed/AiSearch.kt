@@ -181,6 +181,14 @@ class AiSearchState(
                     // The server searches GitHub itself and sends the repos it picked with the
                     // reply. They are shown as cards under that reply, like the feed draws them.
                     val cards = reply.repos.mapNotNull { it.toRepoItemOrNull() }
+                    // Repos the model named on its SHOW line, and the reply with that line removed.
+                    val showRefs = SHOW_LINE.findAll(reply.reply)
+                        .flatMap { REPO_REF.findAll(it.value) }
+                        .map { it.value.trimEnd('.') }
+                        .distinct()
+                        .take(3)
+                        .toList()
+                    val spokenText = reply.reply.replace(SHOW_LINE, "").trim()
                     if (reply.searched || cards.isNotEmpty()) {
                         // The model sometimes leaves its "SHOW: owner/name" line on the end of the
                         // sentence instead of on its own line, and the server only strips the latter.
