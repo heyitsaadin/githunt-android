@@ -325,6 +325,22 @@ private fun IosSkinBody(
         }
     }
 
+    // Typing a message pops a round send button up beside the cross, like a chat app. Glasmio's
+    // search toolbar has no slot for one, so it is drawn over the end of the field (where the
+    // field's own clear-text circle sits), on the same bottom insets as the toolbar.
+    val sendInsets = remember(navInsets, imeInsets) {
+        navInsets.union(imeInsets.add(WindowInsets(bottom = 8.dp))).only(WindowInsetsSides.Bottom)
+    }
+    val sendNow: () -> Unit = {
+        val text = query.text
+        if (text.isNotBlank() && !ai.loading) {
+            ai.input = text
+            ai.submit()
+            query = TextFieldValue()
+        }
+    }
+
+    Box(modifier) {
     GlasmioFloatingSearch(
         active = searchActive,
         query = query,
