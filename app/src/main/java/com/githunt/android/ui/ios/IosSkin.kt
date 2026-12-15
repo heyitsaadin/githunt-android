@@ -299,7 +299,7 @@ private fun IosSkinBody(
         transition = searchTransition,
         sourceBoundsInWindow = searchSourceBounds,
         results = { padding ->
-            AppTheme(theme) { IosAiResults(ai, clips, padding) }
+            AppTheme(theme) { IosAiResults(ai, clips, aiListState, padding) }
         },
     ) {
         Box(Modifier.fillMaxSize()) {
