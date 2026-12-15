@@ -16,6 +16,8 @@ enum class ThemeMode(val label: String, val short: String) {
 /**
  * The overall look of the app. Android is the app as it has always been. iOS is the Glasmio liquid
  * glass look; so far it covers the bottom navigation and its search button. It needs Android 12.
+ * Until the person picks one, the default is chosen from what the phone can handle
+ * (see [DeviceCapability]).
  */
 enum class AppearanceSkin(val label: String, val description: String) {
     Android("Android", "The GitHunt look you already know. Nothing changes."),
@@ -25,10 +27,13 @@ enum class AppearanceSkin(val label: String, val description: String) {
 /** Which bottom bar the signed-in app uses. [description] is the line shown in Settings. */
 enum class NavStyle(val label: String, val description: String) {
     Classic("Classic", "Full-width bar with a sliding pill behind the active tab."),
-    Ios("iOS", "A floating rounded bar with icon and label. Pick its material under Theme."),
+    Ios("iOS", "A floating rounded bar with icon and label."),
 }
 
-/** The material of the floating iOS bar. It has no effect on the classic bar. */
+/**
+ * The material of the floating iOS bar. It is no longer a setting: the bar always uses
+ * [LiquidGlass]. The enum stays because the bar's drawing code still knows all three.
+ */
 enum class NavTheme(val label: String, val description: String) {
     Plain("Plain", "A solid colour bar. Nothing shows through."),
     LiquidGlass("Liquid glass", "Clear, glossy glass over the page. The active tab is a liquid lens that stretches as it slides."),
@@ -66,7 +71,7 @@ object TranslationLanguages {
 }
 
 /** Device-only settings (the website keeps these in localStorage). */
-class AppPreferences(context: Context, private val activityLog: AppActivityLog) {
+class AppPreferences(private val context: Context, private val activityLog: AppActivityLog) {
     private val store = context.getSharedPreferences("githunt_settings", Context.MODE_PRIVATE)
 
     private val _theme = MutableStateFlow(readTheme())
@@ -135,9 +140,14 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         return ThemeMode.values().firstOrNull { it.name == saved } ?: ThemeMode.System
     }
 
+    /**
+     * What the person picked, or, if they never picked, the look this phone can handle: iOS on
+     * capable phones, Android on the rest. A saved choice always wins over the detected default.
+     */
     private fun readAppearanceSkin(): AppearanceSkin {
         val saved = store.getString(KEY_APPEARANCE_SKIN, null)
-        return AppearanceSkin.values().firstOrNull { it.name == saved } ?: AppearanceSkin.Android
+        return AppearanceSkin.values().firstOrNull { it.name == saved }
+            ?: DeviceCapability.recommendedSkin(context)
     }
 
     private fun readNavStyle(): NavStyle {
@@ -145,10 +155,8 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         return NavStyle.values().firstOrNull { it.name == saved } ?: NavStyle.Classic
     }
 
-    private fun readNavTheme(): NavTheme {
-        val saved = store.getString(KEY_NAV_THEME, null)
-        return NavTheme.values().firstOrNull { it.name == saved } ?: NavTheme.LiquidGlass
-    }
+    // The material is no longer a setting, so whatever an older version saved is ignored.
+    private fun readNavTheme(): NavTheme = NavTheme.LiquidGlass
 
     private fun readLanguage(): String {
         val saved = store.getString(KEY_LANGUAGE, null)

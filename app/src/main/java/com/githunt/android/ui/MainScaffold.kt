@@ -225,6 +225,7 @@ fun MainScaffold(
                         initialRoute = settingsRoute,
                     )
                     "clips" -> ClippedReposScreen(repository = clipsRepository, onBack = { quickPage = null })
+                    "ai-search" -> com.githunt.android.ui.feed.AiSearchPage(userId = user.id, onBack = { quickPage = null })
                     "notifications" -> NotificationInboxScreen(viewModel = settingsViewModel, onBack = { quickPage = null })
                     // The tabs page owns the bottom dock, so the dock slides and fades with the
                     // page. Before, it popped in at the start of the back animation, which resized
@@ -317,12 +318,14 @@ fun MainScaffold(
                                 selected = tab,
                                 avatarUrl = user.avatarUrl,
                                 onSelect = selectTab,
+                                onSearch = { quickPage = "ai-search" },
                             )
                             NavStyle.Ios -> IosBottomNav(
                                 theme = navTheme,
                                 selected = tab,
                                 avatarUrl = user.avatarUrl,
                                 onSelect = selectTab,
+                                onSearch = { quickPage = "ai-search" },
                             )
                         }
                         }
