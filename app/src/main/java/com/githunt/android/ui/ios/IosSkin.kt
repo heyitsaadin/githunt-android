@@ -511,7 +511,7 @@ private fun IosAiResults(
         if (!state.hasConversation) {
             item(key = "ai-hint") {
                 Text(
-                    text = "Press search on the keyboard to ask GitHunt AI or find a repo.",
+                    text = "Type a message and tap send to ask GitHunt AI or find a repo.",
                     fontFamily = LocalGhMono.current,
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
