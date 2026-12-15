@@ -508,7 +508,7 @@ private fun SearchFilterChip(
 internal fun LazyListScope.aiSearchResults(state: AiSearchState, clips: ClipState? = null) {
     val searched = state.messages.filter { it.block != null }.reversed()
     searched.forEachIndexed { index, m ->
-        val block = m.block ?: return@forEachIndexed
+        if (m.block == null) return@forEachIndexed
         if (index == 0 && searched.size > 1) {
             item(key = "ai-res-${m.id}-label") {
                 Text(
