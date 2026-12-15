@@ -202,7 +202,7 @@ internal fun IosSkinHost(
     )
     // GitHunt handles its own window insets, so Glasmio's cut-out repair stays off.
     CompositionLocalProvider(LocalGlasmioDisplayCutoutFixEnabled provides false) {
-        GlasmioIconProvider(symbolTypeface = null) {
+        GlasmioIconProvider(resolver = IosIconResolver, symbolTypeface = null) {
             GlasmioTheme(isDark = params.darkTheme) {
                 IosSkinBody(params, modifier, snapshot, content)
             }
