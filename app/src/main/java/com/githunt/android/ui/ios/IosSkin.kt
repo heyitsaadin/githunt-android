@@ -279,8 +279,13 @@ private fun IosSkinBody(
         query = query,
         onQueryChange = { query = it },
         onSearch = { text ->
-            ai.input = text
-            ai.submit()
+            // Send, then empty the box like a chat app. Skipped while a reply is still loading,
+            // so the text is not thrown away without being sent.
+            if (text.isNotBlank() && !ai.loading) {
+                ai.input = text
+                ai.submit()
+                query = TextFieldValue()
+            }
         },
         onDismiss = {
             searchActive = false
