@@ -429,3 +429,93 @@ private fun IosAiResults(
         aiSearchResults(state, clips)
     }
 }
+
+/** One chat message in a Glasmio bubble: yours on the right, the AI's on the left. */
+@Composable
+private fun AiMessageRow(
+    state: AiSearchState,
+    message: AiMessage,
+    outgoing: Boolean,
+    showTail: Boolean,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val pending = message.pending
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = if (outgoing) Alignment.End else Alignment.Start,
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = if (outgoing) Alignment.CenterEnd else Alignment.CenterStart,
+        ) {
+            GlasmioMessageBubble(
+                outgoing = outgoing,
+                modifier = Modifier.widthIn(max = maxWidth * 0.8f),
+                showTail = showTail,
+                color = if (message.isError) scheme.errorContainer else Color.Unspecified,
+                contentColor = if (message.isError) scheme.onErrorContainer else Color.Unspecified,
+            ) {
+                if (outgoing) Text(message.content) else AiReplyText(state, message)
+                if (pending != null) {
+                    val busy = message.block != null
+                    Text(
+                        text = when {
+                            message.block?.loading == true -> "Searching\u2026"
+                            busy -> "Searched \u2014 see results below"
+                            else -> "Search for this repo  \u203A"
+                        },
+                        style = IosTypography.subheadline,
+                        color = LocalGlassColors.current.accent.copy(alpha = if (busy) 0.6f else 1f),
+                        textDecoration = if (busy) TextDecoration.None else TextDecoration.Underline,
+                        modifier = Modifier
+                            .padding(top = 6.dp)
+                            .clickable(enabled = !busy) { state.runSearch(message.id, pending) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The AI's reply, typed in as it arrives. The part not typed yet is drawn invisible instead of
+ * left out, so the bubble is already its final size and does not grow while the text appears.
+ */
+@Composable
+private fun AiReplyText(state: AiSearchState, message: AiMessage) {
+    val text = message.content
+    var typed by remember(message.id) { mutableIntStateOf(if (message.animate) 0 else text.length) }
+    if (message.animate) {
+        LaunchedEffect(message.id) {
+            while (typed < text.length) {
+                delay(16)
+                typed = (typed + 2).coerceAtMost(text.length)
+            }
+            state.finishAnimation(message.id)
+        }
+    }
+    val count = typed.coerceAtMost(text.length)
+    val styled = remember(text, count) {
+        buildAnnotatedString {
+            append(text.substring(0, count))
+            if (count < text.length) {
+                withStyle(SpanStyle(color = Color.Transparent)) { append(text.substring(count)) }
+            }
+        }
+    }
+    Text(styled)
+}
+
+/** Three pulsing dots in a grey bubble while the AI is working on a reply. */
+@Composable
+private fun AiTypingRow() {
+    val dotAlpha by rememberInfiniteTransition(label = "ai-typing").animateFloat(
+        initialValue = 0.3f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(600), RepeatMode.Reverse),
+        label = "ai-typing-alpha",
+    )
+    GlasmioMessageBubble(outgoing = false) {
+        Text("\u2022 \u2022 \u2022", modifier = Modifier.graphicsLayer { alpha = dotAlpha })
+    }
+}
