@@ -144,7 +144,17 @@ class AiSearchState(
         val history = messages
             .filter { !it.isError && it.content.isNotBlank() }
             .takeLast(10)
-            .map { AiChatMessage(it.role, it.content) }
+            .map { m ->
+                // The server expects a note on each earlier AI turn saying which repos it showed
+                // (or that the search found none), so follow-ups like "something different" work.
+                val items = m.block?.items
+                val note = when {
+                    m.role != "assistant" || m.block == null -> ""
+                    items.isNullOrEmpty() -> "\n[Search found no repos]"
+                    else -> "\n[Showed: ${items.joinToString(", ") { it.fullName }}]"
+                }
+                AiChatMessage(m.role, m.content + note)
+            }
 
         messages.add(AiMessage(nextId++, "user", text))
 
