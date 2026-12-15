@@ -304,7 +304,7 @@ private fun IosSkinBody(
                     val horizontalMargin = 20.dp
                     GlasmioNavigationBarWithTrailingItem(
                         items = tabItems(params.selected),
-                        trailingItem = GlasmioTabItem(SearchKey, "Search", SfSymbol.Search),
+                        trailingItem = GlasmioTabItem(SearchKey, "Search", SfSymbol.Sparkles),
                         selectedKey = if (searchActive) SearchKey else params.selected.name,
                         onSelected = onSelected,
                         onReselect = onSelected,
