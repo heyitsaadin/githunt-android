@@ -360,7 +360,7 @@ private fun IosSkinBody(
         },
         placeholder = "Search repositories, users or ask GitHunt AI",
         cancelLabel = "Cancel",
-        modifier = modifier,
+        modifier = Modifier,
         backdrop = navigationBackdrop,
         handleBack = true,
         transition = searchTransition,
