@@ -830,7 +830,7 @@ private fun LazyListScope.iosMessageResults(m: AiMessage, clips: ClipState) {
 
 /** One chat message in a Glasmio bubble: yours on the right, the AI's on the left. */
 @Composable
-private fun AiMessageRow(
+private fun LazyItemScope.AiMessageRow(
     state: AiSearchState,
     message: AiMessage,
     outgoing: Boolean,
