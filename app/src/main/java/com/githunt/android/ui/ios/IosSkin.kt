@@ -317,6 +317,15 @@ private fun IosSkinBody(
                         content(Modifier.fillMaxSize().nestedScroll(navigationScroll.nestedScrollConnection))
                     }
                 }
+
+                // Glasmio only draws the results while the box has text, so clearing the box after
+                // a send used to blank the chat. While the box is empty the conversation is drawn
+                // here instead, inside the recorded layer so the glass search bar refracts it.
+                if (searchActive && query.text.isEmpty() && ai.hasConversation) {
+                    Box(Modifier.fillMaxSize().background(theme.scheme.background)) {
+                        AppTheme(theme) { IosAiResults(ai, clips, aiListState, conversationPadding) }
+                    }
+                }
             }
 
             val searchMorph = searchTransition.progressState.value.coerceIn(0f, 1f)
