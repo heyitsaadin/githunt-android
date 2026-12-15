@@ -414,39 +414,18 @@ private fun IosAiResults(
                 )
             }
         }
-        items(state.messages, key = { it.id }) { message ->
-            if (message.role == "user") {
-                ChatBubble(isUser = true, text = message.content)
-            } else if (message.content.isNotBlank()) {
-                val pending = message.pending
-                ChatBubble(
-                    isUser = false,
-                    text = message.content,
-                    isError = message.isError,
-                    animate = message.animate,
-                    onAnimationDone = { state.finishAnimation(message.id) },
-                ) {
-                    if (pending != null) {
-                        val busy = message.block != null
-                        Text(
-                            text = when {
-                                message.block?.loading == true -> "Searching\u2026"
-                                busy -> "Searched \u2014 see results below"
-                                else -> "Search for this repo  \u203A"
-                            },
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (busy) 0.6f else 1f),
-                            textDecoration = if (busy) TextDecoration.None else TextDecoration.Underline,
-                            modifier = Modifier
-                                .padding(top = 8.dp)
-                                .clickable(enabled = !busy) { state.runSearch(message.id, pending) },
-                        )
-                    }
-                }
-            }
+        // Glasmio's own Messages look: blue bubbles on the right for you, grey ones on the left for
+        // the AI, and the little tail only on the last bubble of a run.
+        val shown = state.messages.filter { it.role == "user" || it.content.isNotBlank() }
+        itemsIndexed(shown, key = { _, message -> message.id }) { index, message ->
+            AiMessageRow(
+                state = state,
+                message = message,
+                outgoing = message.role == "user",
+                showTail = shown.getOrNull(index + 1)?.role != message.role,
+            )
         }
-        if (state.loading) item(key = "ai-typing") { TypingBubble() }
+        if (state.loading) item(key = "ai-typing") { AiTypingRow() }
         aiSearchResults(state, clips)
     }
 }
