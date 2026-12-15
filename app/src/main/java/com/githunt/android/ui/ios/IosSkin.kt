@@ -488,9 +488,13 @@ private fun IosAiResults(
     LaunchedEffect(found) {
         state.messages.forEach { message -> message.block?.items?.let { clips.sync(it) } }
     }
-    // Keep the newest reply in view.
-    LaunchedEffect(state.messages.size) {
-        if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.lastIndex)
+    val shown = state.messages.filter { it.role == "user" || it.content.isNotBlank() }
+    // Keep the newest message in view. Repo cards are list items of their own under each reply, so
+    // the newest message's position is the rows before it plus the cards under those rows.
+    val newestRow = (if (state.hasConversation) 0 else 1) +
+        shown.dropLast(1).sumOf { 1 + aiResultItemCount(it) }
+    LaunchedEffect(shown.size, state.loading, shown.lastOrNull()?.block?.items?.size) {
+        if (shown.isNotEmpty()) listState.animateScrollToItem(newestRow)
     }
 
     LazyColumn(
