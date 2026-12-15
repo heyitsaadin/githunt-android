@@ -238,7 +238,7 @@ class AiSearchState(
                         AiMessage(
                             id = id,
                             role = "assistant",
-                            content = reply.reply,
+                            content = spokenText.ifBlank { reply.reply },
                             query = text,
                             pending = if (intent == "MIXED" && wantsSearch) pending else null,
                             animate = true,
