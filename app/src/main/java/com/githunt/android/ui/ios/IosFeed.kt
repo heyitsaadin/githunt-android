@@ -76,15 +76,26 @@ internal fun IosFeedPage(
                 // The pinned page's top bar provides the glass backdrop but not the blur one the
                 // menu also reads, and Glasmio throws without it. Both sample the page layer.
                 CompositionLocalProvider(LocalBlurBackdrop provides LocalGlassBackdrop.current) {
-                    GlasmioMenu(
-                        expanded = menuOpen,
-                        onExpandedChange = { menuOpen = it },
-                        itemCount = 3,
-                        anchor = { open -> GlasmioIconButton(open) { SfIcon("ellipsis", "Menu") } },
-                    ) { backdrop, close ->
-                        GlasmioMenuItem("Notifications", { close(); onOpenNotifications() }, systemName = "bell", backdrop = backdrop)
-                        GlasmioMenuItem("Clipped repos", { close(); onOpenClips() }, systemName = "bookmark", backdrop = backdrop)
-                        GlasmioMenuItem("Settings", { close(); onOpenSettings() }, systemName = "gearshape", backdrop = backdrop)
+                    // Picking an item opens another page. A fresh key throws the old menu away at
+                    // once, so its closing animation does not play for a moment over that page
+                    // (or replay when you come back).
+                    key(menuKey) {
+                        GlasmioMenu(
+                            expanded = menuOpen,
+                            onExpandedChange = { menuOpen = it },
+                            itemCount = 3,
+                            anchor = { open -> GlasmioIconButton(open) { SfIcon("ellipsis", "Menu") } },
+                        ) { backdrop, close ->
+                            val pick: (() -> Unit) -> Unit = { action ->
+                                close()
+                                menuOpen = false
+                                menuKey++
+                                action()
+                            }
+                            GlasmioMenuItem("Notifications", { pick(onOpenNotifications) }, systemName = "bell", backdrop = backdrop)
+                            GlasmioMenuItem("Clipped repos", { pick(onOpenClips) }, systemName = "bookmark", backdrop = backdrop)
+                            GlasmioMenuItem("Settings", { pick(onOpenSettings) }, systemName = "gearshape", backdrop = backdrop)
+                        }
                     }
                 }
             },
