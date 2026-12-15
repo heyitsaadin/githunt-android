@@ -95,7 +95,9 @@ fun AppBottomNav(
                 .navigationBarsPadding()
                 .height(NavHeight),
         ) {
-            val tabWidth = maxWidth / tabs.size
+            // The Ask AI slot (if any) takes an equal share, so the pill's maths uses the slot count.
+            val slots = tabs.size + if (onSearch != null) 1 else 0
+            val tabWidth = maxWidth / slots
 
             // Which way did the selection move? The leading edge of the pill then springs faster
             // than the trailing one, which is what makes it stretch.
