@@ -242,6 +242,22 @@ private fun IosSkinBody(
     // The existing GitHunt AI search, unchanged. Only its box is Glasmio's now.
     val ai = rememberAiSearchState()
     val clips = rememberClipState(params.userId)
+    // One list state for the conversation, so it keeps its place whether Glasmio draws it (you are
+    // typing) or it sits behind the empty search box (you just sent a message).
+    val aiListState = rememberLazyListState()
+    // Glasmio only hands its results padding to the typing view, so the same padding is rebuilt
+    // here: status bar on top, and room at the bottom for the keyboard and the search box.
+    val density = LocalDensity.current
+    val searchHeight = LocalGlassDimensions.current.iconButtonSize
+    val topInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top)
+    val navInsets = WindowInsets.navigationBars
+    val imeInsets = WindowInsets.ime
+    val conversationPadding = remember(topInsets, navInsets, imeInsets, density, searchHeight) {
+        topInsets
+            .add(navInsets.union(imeInsets.add(WindowInsets(bottom = 8.dp))).only(WindowInsetsSides.Bottom))
+            .add(WindowInsets(bottom = searchHeight + 8.dp))
+            .asPaddingValues(density)
+    }
 
     // Glasmio 0.1.6 only has the portrait bar. The landscape style (glasmioNavigationBarStyle and
     // friends) was added to Glasmio's main branch after that release, so it is not used here.
