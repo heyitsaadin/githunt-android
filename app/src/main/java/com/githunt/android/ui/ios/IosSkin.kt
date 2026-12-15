@@ -373,9 +373,13 @@ private fun IosSkinBody(
  * and the same repo cards. Press the search key on the keyboard to ask.
  */
 @Composable
-private fun IosAiResults(state: AiSearchState, clips: ClipState, padding: PaddingValues) {
+private fun IosAiResults(
+    state: AiSearchState,
+    clips: ClipState,
+    listState: LazyListState,
+    padding: PaddingValues,
+) {
     val direction = LocalLayoutDirection.current
-    val listState = rememberLazyListState()
 
     // Ask the server which of the found repos are already clipped, so the cards show it.
     val found = state.messages.sumOf { it.block?.items?.size ?: 0 }
