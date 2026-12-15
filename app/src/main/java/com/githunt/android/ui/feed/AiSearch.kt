@@ -78,6 +78,12 @@ import kotlinx.coroutines.launch
 /** A repo search the model suggested but the person has not run yet (the MIXED case). */
 data class AiPendingSearch(val q: String, val language: String)
 
+/** The model's "SHOW: owner/name" tail, which must never be shown as text. */
+private val SHOW_LINE = Regex("""\s*SHOW:[^\n]*""")
+
+/** An "owner/name" repo reference. */
+private val REPO_REF = Regex("""[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+""")
+
 /**
  * The Repository / Users / Topic chips under the box. Like the website, this is only a visual
  * selection for now: the AI search is repo search end to end, so only Repository does anything.
