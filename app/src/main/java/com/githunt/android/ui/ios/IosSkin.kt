@@ -432,6 +432,41 @@ private fun IosSkinBody(
             }
         }
     }
+
+    // The send button: pops in beside the cross as soon as there is text to send.
+    val sendColor = LocalGlassColors.current.accent
+    Box(
+        Modifier
+            .align(Alignment.BottomEnd)
+            .windowInsetsPadding(sendInsets)
+            // 8dp page margin + the cross + the 8dp gap + the field's 12dp end padding.
+            .padding(end = 8.dp + searchHeight + 8.dp + 12.dp)
+            .height(searchHeight),
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedVisibility(
+            visible = searchActive && query.text.isNotBlank(),
+            enter = scaleIn(spring(dampingRatio = 0.55f, stiffness = 600f), initialScale = 0.3f) + fadeIn(),
+            exit = scaleOut(targetScale = 0.3f) + fadeOut(),
+        ) {
+            Box(
+                Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(sendColor.copy(alpha = if (ai.loading) 0.4f else 1f))
+                    .clickable(enabled = !ai.loading, onClick = sendNow),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = SendArrowIcon,
+                    contentDescription = "Send",
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+    }
+    }
 }
 
 /**
