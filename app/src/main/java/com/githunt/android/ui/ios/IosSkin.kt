@@ -95,7 +95,8 @@ import com.githunt.android.ui.components.LocalNavOverlayInset
 import com.githunt.android.ui.components.TypingBubble
 import com.githunt.android.ui.components.rememberClipState
 import com.githunt.android.ui.feed.AiSearchState
-import com.githunt.android.ui.feed.aiSearchResults
+import com.githunt.android.ui.feed.aiMessageResults
+import com.githunt.android.ui.feed.aiResultItemCount
 import com.githunt.android.ui.feed.rememberAiSearchState
 import com.githunt.android.ui.theme.LocalGhMono
 import io.github.neoruaa.glasmio.core.*
