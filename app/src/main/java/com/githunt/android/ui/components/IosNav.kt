@@ -136,6 +136,8 @@ fun IosBottomNav(
     onSelect: (AppTab) -> Unit,
     modifier: Modifier = Modifier,
     theme: NavTheme = NavTheme.Plain,
+    /** When set, a small round AI search button sits at the end of the bar's row. */
+    onSearch: (() -> Unit)? = null,
 ) {
     val haptics = LocalHapticFeedback.current
     val tabs = AppTab.entries
