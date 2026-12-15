@@ -290,6 +290,13 @@ fun IosBottomNav(
                     }
                 }
             }
+            // The small AI search button, at the end of the row beside the bar.
+            if (onSearch != null) {
+                AiSearchOrb(
+                    onClick = onSearch,
+                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
+                )
+            }
         }
     }
 }
