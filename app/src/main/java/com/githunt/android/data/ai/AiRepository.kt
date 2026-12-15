@@ -61,13 +61,20 @@ data class AiSearchRequest(
     val history: List<AiChatMessage> = emptyList(),
 )
 
-/** [intent] is CHAT, SEARCH or MIXED. [q] / [language] are only set for SEARCH and MIXED. */
+/**
+ * [intent] is CHAT or SEARCH. The server now runs the GitHub search itself: when it did,
+ * [searched] is true and [repos] holds the repo objects it picked, in the same shape /api/github
+ * returns (kept as raw JSON and read into cards by the app). [q] / [language] are only set by the
+ * older server that left the search to the app.
+ */
 @Serializable
 data class AiSearchResponse(
     val intent: String = "SEARCH",
     val q: String = "",
     val language: String = "",
     val reply: String = "",
+    val repos: List<kotlinx.serialization.json.JsonElement> = emptyList(),
+    val searched: Boolean = false,
 )
 
 class AiRepository(
@@ -120,6 +127,23 @@ class AiRepository(
             is ApiResult.Ok -> ApiResult.Ok(result.value.items)
             is ApiResult.Err -> result
         }
+
+    /**
+     * Finds one repo by its "owner/name", for when the model names a repo on a "SHOW:" line and the
+     * server did not attach the repo itself. Tries the full name, then just the repo name, and only
+     * accepts an exact match, so a card is never a look-alike.
+     */
+    suspend fun findRepo(fullName: String): RepoItem? {
+        val name = fullName.substringAfter('/')
+        for (q in listOf(fullName, name)) {
+            val result = searchRepos(q, "")
+            if (result is ApiResult.Ok) {
+                result.value.firstOrNull { it.fullName.equals(fullName, ignoreCase = true) }
+                    ?.let { return it }
+            }
+        }
+        return null
+    }
 
     private companion object {
         const val MAX_HISTORY = 12

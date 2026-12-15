@@ -16,6 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,6 +59,7 @@ internal fun IosFeedPage(
     val contentColor = LocalContentColor.current
 
     var menuOpen by remember { mutableStateOf(false) }
+    var menuKey by remember { mutableIntStateOf(0) }
     val collapse = rememberGlasmioHeaderCollapseState(listState)
     val scrollEdge = rememberGlasmioHeaderScrollEdgeState(listState)
 
@@ -76,15 +79,26 @@ internal fun IosFeedPage(
                 // The pinned page's top bar provides the glass backdrop but not the blur one the
                 // menu also reads, and Glasmio throws without it. Both sample the page layer.
                 CompositionLocalProvider(LocalBlurBackdrop provides LocalGlassBackdrop.current) {
-                    GlasmioMenu(
-                        expanded = menuOpen,
-                        onExpandedChange = { menuOpen = it },
-                        itemCount = 3,
-                        anchor = { open -> GlasmioIconButton(open) { SfIcon("ellipsis", "Menu") } },
-                    ) { backdrop, close ->
-                        GlasmioMenuItem("Notifications", { close(); onOpenNotifications() }, systemName = "bell", backdrop = backdrop)
-                        GlasmioMenuItem("Clipped repos", { close(); onOpenClips() }, systemName = "bookmark", backdrop = backdrop)
-                        GlasmioMenuItem("Settings", { close(); onOpenSettings() }, systemName = "gearshape", backdrop = backdrop)
+                    // Picking an item opens another page. A fresh key throws the old menu away at
+                    // once, so its closing animation does not play for a moment over that page
+                    // (or replay when you come back).
+                    key(menuKey) {
+                        GlasmioMenu(
+                            expanded = menuOpen,
+                            onExpandedChange = { menuOpen = it },
+                            itemCount = 3,
+                            anchor = { open -> GlasmioIconButton(open) { SfIcon("ellipsis", "Menu") } },
+                        ) { backdrop, close ->
+                            val pick: (() -> Unit) -> Unit = { action ->
+                                close()
+                                menuOpen = false
+                                menuKey++
+                                action()
+                            }
+                            GlasmioMenuItem("Notifications", { pick(onOpenNotifications) }, systemName = "bell", backdrop = backdrop)
+                            GlasmioMenuItem("Clipped repos", { pick(onOpenClips) }, systemName = "bookmark", backdrop = backdrop)
+                            GlasmioMenuItem("Settings", { pick(onOpenSettings) }, systemName = "gearshape", backdrop = backdrop)
+                        }
                     }
                 }
             },

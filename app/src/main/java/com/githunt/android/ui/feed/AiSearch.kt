@@ -61,6 +61,7 @@ import com.githunt.android.GitHuntApp
 import com.githunt.android.data.ai.AiChatMessage
 import com.githunt.android.data.ai.AiRepository
 import com.githunt.android.data.feed.RepoItem
+import com.githunt.android.data.feed.toRepoItemOrNull
 import com.githunt.android.data.net.ApiResult
 import com.githunt.android.ui.components.CardIcons
 import com.githunt.android.ui.components.ChatBubble
@@ -76,6 +77,12 @@ import kotlinx.coroutines.launch
 
 /** A repo search the model suggested but the person has not run yet (the MIXED case). */
 data class AiPendingSearch(val q: String, val language: String)
+
+/** The model's "SHOW: owner/name" tail, which must never be shown as text. */
+private val SHOW_LINE = Regex("""\s*SHOW:[^\n]*""")
+
+/** An "owner/name" repo reference. */
+private val REPO_REF = Regex("""[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+""")
 
 /**
  * The Repository / Users / Topic chips under the box. Like the website, this is only a visual
@@ -143,7 +150,17 @@ class AiSearchState(
         val history = messages
             .filter { !it.isError && it.content.isNotBlank() }
             .takeLast(10)
-            .map { AiChatMessage(it.role, it.content) }
+            .map { m ->
+                // The server expects a note on each earlier AI turn saying which repos it showed
+                // (or that the search found none), so follow-ups like "something different" work.
+                val items = m.block?.items
+                val note = when {
+                    m.role != "assistant" || m.block == null -> ""
+                    items.isNullOrEmpty() -> "\n[Search found no repos]"
+                    else -> "\n[Showed: ${items.joinToString(", ") { it.fullName }}]"
+                }
+                AiChatMessage(m.role, m.content + note)
+            }
 
         messages.add(AiMessage(nextId++, "user", text))
 
@@ -161,6 +178,57 @@ class AiSearchState(
             when (result) {
                 is ApiResult.Ok -> {
                     val reply = result.value
+                    // The server searches GitHub itself and sends the repos it picked with the
+                    // reply. They are shown as cards under that reply, like the feed draws them.
+                    val cards = reply.repos.mapNotNull { it.toRepoItemOrNull() }
+                    // Repos the model named on its SHOW line, and the reply with that line removed.
+                    val showRefs = SHOW_LINE.findAll(reply.reply)
+                        .flatMap { REPO_REF.findAll(it.value) }
+                        .map { it.value.trimEnd('.') }
+                        .distinct()
+                        .take(3)
+                        .toList()
+                    val spokenText = reply.reply.replace(SHOW_LINE, "").trim()
+                    if (reply.searched || cards.isNotEmpty()) {
+                        // The model sometimes leaves its "SHOW: owner/name" line on the end of the
+                        // sentence instead of on its own line, and the server only strips the latter.
+                        val spoken = reply.reply
+                            .replace(Regex("""\s*SHOW:[^\n]*"""), "")
+                            .trim()
+                            .ifBlank { "Here's what I found." }
+                        messages.add(
+                            AiMessage(
+                                id = nextId++,
+                                role = "assistant",
+                                content = spoken,
+                                query = text,
+                                block = AiSearchBlock(items = cards),
+                                animate = true,
+                            ),
+                        )
+                        loading = false
+                        return@launch
+                    }
+                    // The server did not attach repos, but the model named some. Show the reply
+                    // without that line right away, a skeleton card under it, then the real card.
+                    if (showRefs.isNotEmpty()) {
+                        val id = nextId++
+                        messages.add(
+                            AiMessage(
+                                id = id,
+                                role = "assistant",
+                                content = spokenText.ifBlank { "Here's what I found." },
+                                query = text,
+                                block = AiSearchBlock(loading = true),
+                                animate = true,
+                            ),
+                        )
+                        loading = false
+                        val found = showRefs.mapNotNull { ref -> repo.findRepo(ref) }
+                        if (myEpoch != epoch) return@launch
+                        update(id) { it.copy(block = AiSearchBlock(items = found)) }
+                        return@launch
+                    }
                     val intent = reply.intent.uppercase()
                     val q = reply.q.trim()
                     val wantsSearch = (intent == "SEARCH" || intent == "MIXED") && q.isNotEmpty()
@@ -170,7 +238,7 @@ class AiSearchState(
                         AiMessage(
                             id = id,
                             role = "assistant",
-                            content = reply.reply,
+                            content = spokenText.ifBlank { reply.reply },
                             query = text,
                             pending = if (intent == "MIXED" && wantsSearch) pending else null,
                             animate = true,
@@ -440,7 +508,7 @@ private fun SearchFilterChip(
 internal fun LazyListScope.aiSearchResults(state: AiSearchState, clips: ClipState? = null) {
     val searched = state.messages.filter { it.block != null }.reversed()
     searched.forEachIndexed { index, m ->
-        val block = m.block ?: return@forEachIndexed
+        if (m.block == null) return@forEachIndexed
         if (index == 0 && searched.size > 1) {
             item(key = "ai-res-${m.id}-label") {
                 Text(
@@ -451,6 +519,23 @@ internal fun LazyListScope.aiSearchResults(state: AiSearchState, clips: ClipStat
                 )
             }
         }
+        aiMessageResults(m, clips)
+    }
+}
+
+/** How many list items [aiMessageResults] adds for [m], so a caller can work out list positions. */
+internal fun aiResultItemCount(m: AiMessage): Int {
+    val block = m.block ?: return 0
+    return when {
+        block.loading || block.error != null -> 1
+        else -> block.items.orEmpty().size.coerceAtLeast(1)
+    }
+}
+
+/** One search's results as repo cards: used under the Home box and under each AI reply. */
+internal fun LazyListScope.aiMessageResults(m: AiMessage, clips: ClipState? = null) {
+    val block = m.block ?: return
+    run {
         when {
             block.loading -> item(key = "ai-res-${m.id}-loading") { RepoCardSkeleton() }
             block.error != null -> item(key = "ai-res-${m.id}-error") {
