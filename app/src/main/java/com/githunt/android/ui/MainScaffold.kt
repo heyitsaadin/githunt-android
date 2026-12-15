@@ -318,12 +318,14 @@ fun MainScaffold(
                                 selected = tab,
                                 avatarUrl = user.avatarUrl,
                                 onSelect = selectTab,
+                                onSearch = { quickPage = "ai-search" },
                             )
                             NavStyle.Ios -> IosBottomNav(
                                 theme = navTheme,
                                 selected = tab,
                                 avatarUrl = user.avatarUrl,
                                 onSelect = selectTab,
+                                onSearch = { quickPage = "ai-search" },
                             )
                         }
                         }
