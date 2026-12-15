@@ -57,6 +57,7 @@ internal fun IosFeedPage(
     val contentColor = LocalContentColor.current
 
     var menuOpen by remember { mutableStateOf(false) }
+    var menuKey by remember { mutableIntStateOf(0) }
     val collapse = rememberGlasmioHeaderCollapseState(listState)
     val scrollEdge = rememberGlasmioHeaderScrollEdgeState(listState)
 
