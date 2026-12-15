@@ -172,6 +172,29 @@ class AiSearchState(
             when (result) {
                 is ApiResult.Ok -> {
                     val reply = result.value
+                    // The server searches GitHub itself and sends the repos it picked with the
+                    // reply. They are shown as cards under that reply, like the feed draws them.
+                    val cards = reply.repos.mapNotNull { it.toRepoItemOrNull() }
+                    if (reply.searched || cards.isNotEmpty()) {
+                        // The model sometimes leaves its "SHOW: owner/name" line on the end of the
+                        // sentence instead of on its own line, and the server only strips the latter.
+                        val spoken = reply.reply
+                            .replace(Regex("""\s*SHOW:[^\n]*"""), "")
+                            .trim()
+                            .ifBlank { "Here's what I found." }
+                        messages.add(
+                            AiMessage(
+                                id = nextId++,
+                                role = "assistant",
+                                content = spoken,
+                                query = text,
+                                block = AiSearchBlock(items = cards),
+                                animate = true,
+                            ),
+                        )
+                        loading = false
+                        return@launch
+                    }
                     val intent = reply.intent.uppercase()
                     val q = reply.q.trim()
                     val wantsSearch = (intent == "SEARCH" || intent == "MIXED") && q.isNotEmpty()
