@@ -128,6 +128,23 @@ class AiRepository(
             is ApiResult.Err -> result
         }
 
+    /**
+     * Finds one repo by its "owner/name", for when the model names a repo on a "SHOW:" line and the
+     * server did not attach the repo itself. Tries the full name, then just the repo name, and only
+     * accepts an exact match, so a card is never a look-alike.
+     */
+    suspend fun findRepo(fullName: String): RepoItem? {
+        val name = fullName.substringAfter('/')
+        for (q in listOf(fullName, name)) {
+            val result = searchRepos(q, "")
+            if (result is ApiResult.Ok) {
+                result.value.firstOrNull { it.fullName.equals(fullName, ignoreCase = true) }
+                    ?.let { return it }
+            }
+        }
+        return null
+    }
+
     private companion object {
         const val MAX_HISTORY = 12
         const val MAX_SEARCH_HISTORY = 10
