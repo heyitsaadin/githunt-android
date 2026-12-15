@@ -67,11 +67,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      # Glasmio (the iOS appearance) is built with JDK 21 and Android SDK 37.1.
+      - name: Set up JDK 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
+
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 15859902
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android 37.1 platform
+        run: sdkmanager 'platforms;android-37.1'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6

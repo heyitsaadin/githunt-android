@@ -13,6 +13,15 @@ enum class ThemeMode(val label: String, val short: String) {
     Amoled("Pure black", "Black"),
 }
 
+/**
+ * The overall look of the app. Android is the app as it has always been. iOS is the Glasmio liquid
+ * glass look; so far it covers the bottom navigation and its search button. It needs Android 12.
+ */
+enum class AppearanceSkin(val label: String, val description: String) {
+    Android("Android", "The GitHunt look you already know. Nothing changes."),
+    Ios("iOS", "Liquid glass like iOS. For now: a glass bottom navigation (Home, Explore, Profile) with a floating search button."),
+}
+
 /** Which bottom bar the signed-in app uses. [description] is the line shown in Settings. */
 enum class NavStyle(val label: String, val description: String) {
     Classic("Classic", "Full-width bar with a sliding pill behind the active tab."),
@@ -66,6 +75,9 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
     private val _language = MutableStateFlow(readLanguage())
     val language: StateFlow<String> = _language.asStateFlow()
 
+    private val _appearanceSkin = MutableStateFlow(readAppearanceSkin())
+    val appearanceSkin: StateFlow<AppearanceSkin> = _appearanceSkin.asStateFlow()
+
     private val _navStyle = MutableStateFlow(readNavStyle())
     val navStyle: StateFlow<NavStyle> = _navStyle.asStateFlow()
 
@@ -93,6 +105,12 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         _theme.value = mode
     }
 
+    fun setAppearanceSkin(skin: AppearanceSkin) {
+        if (_appearanceSkin.value != skin) activityLog.record("Settings", "Appearance changed", skin.label, "success")
+        store.edit().putString(KEY_APPEARANCE_SKIN, skin.name).apply()
+        _appearanceSkin.value = skin
+    }
+
     fun setNavStyle(style: NavStyle) {
         if (_navStyle.value != style) activityLog.record("Settings", "Navigation style changed", style.label, "success")
         store.edit().putString(KEY_NAV_STYLE, style.name).apply()
@@ -117,6 +135,11 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         return ThemeMode.values().firstOrNull { it.name == saved } ?: ThemeMode.System
     }
 
+    private fun readAppearanceSkin(): AppearanceSkin {
+        val saved = store.getString(KEY_APPEARANCE_SKIN, null)
+        return AppearanceSkin.values().firstOrNull { it.name == saved } ?: AppearanceSkin.Android
+    }
+
     private fun readNavStyle(): NavStyle {
         val saved = store.getString(KEY_NAV_STYLE, null)
         return NavStyle.values().firstOrNull { it.name == saved } ?: NavStyle.Classic
@@ -138,5 +161,6 @@ class AppPreferences(context: Context, private val activityLog: AppActivityLog) 
         const val KEY_DEVELOPER_OPTIONS = "developer_options_enabled"
         const val KEY_NAV_STYLE = "nav_style"
         const val KEY_NAV_THEME = "nav_theme"
+        const val KEY_APPEARANCE_SKIN = "appearance_skin"
     }
 }

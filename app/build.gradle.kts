@@ -1,8 +1,10 @@
-import java.net.URL
+import java.net.URI
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    // Kotlin itself is built into the Android Gradle Plugin (AGP 9), so there is no kotlin-android
+    // plugin. The Compose compiler is its own plugin now (it replaces composeOptions).
+    id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
@@ -24,7 +26,7 @@ fun registerFontFetch(taskName: String, resName: String, url: String) = tasks.re
     doLast {
         try {
             target.parentFile.mkdirs()
-            URL(url)
+            URI(url).toURL()
                 .openStream()
                 .use { input -> scratch.outputStream().use { out -> input.copyTo(out) } }
             if (scratch.length() > 50_000) {
@@ -52,10 +54,13 @@ tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(fetchPlusJaka
 
 android {
     namespace = "com.githunt.android"
-    compileSdk = 34
+    // Glasmio is compiled against Android 37.1, so the app must compile against it too.
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "com.githunt.android"
+        // Still Android 8+. Glasmio itself needs Android 12, see the manifest's overrideLibrary
+        // note: the iOS appearance is only offered on Android 12 and newer.
         minSdk = 26
         targetSdk = 34
         // CI passes its run number (-PappVersionCode=N) so each published build upgrades the last.
@@ -109,20 +114,15 @@ android {
         }
     }
 
+    // Glasmio is built for Java 21.
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
     buildFeatures {
         compose = true
         buildConfig = true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
     }
 
     lint {
@@ -142,14 +142,18 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4")
-    implementation("androidx.activity:activity-compose:1.9.1")
+    implementation("androidx.activity:activity-compose:1.13.0")
 
-    // Compose (the BOM keeps every compose artifact on matching versions)
-    implementation(platform("androidx.compose:compose-bom:2024.09.00"))
+    // Compose (the BOM keeps every compose artifact on matching versions). Same BOM as Glasmio.
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
+
+    // Glasmio: the iOS appearance's liquid glass navigation bar and search. The scaffold module
+    // brings in the others (core, glass, icons, ui) with it.
+    implementation("io.github.neoruaa.glasmio:glasmio-scaffold:0.1.6")
 
     // Native Google sign-in (Credential Manager -> Google ID token)
     implementation("androidx.credentials:credentials:1.3.0")
@@ -180,8 +184,8 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-kotlinx-serialization:2.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     // Installs the baseline profiles bundled with Compose and other AndroidX libraries on first
     // launch, so a sideloaded (Obtainium) install gets the same pre-compiled hot paths as a Play

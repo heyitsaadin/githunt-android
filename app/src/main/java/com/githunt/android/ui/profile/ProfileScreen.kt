@@ -76,6 +76,19 @@ import com.githunt.android.ui.components.RepoCardSkeleton
 import com.githunt.android.ui.components.SkeletonBar
 import com.githunt.android.ui.components.formatCount
 import com.githunt.android.ui.components.relativeTime
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import com.githunt.android.ui.components.LocalIosSettings
+import com.githunt.android.ui.settings.AppStyled
+import com.githunt.android.ui.settings.ChevronTrailing
+import com.githunt.android.ui.settings.SettingsGroup
+import com.githunt.android.ui.settings.SettingsRow
+import com.githunt.android.ui.settings.SettingsSection
+import io.github.neoruaa.glasmio.glass.*
+import io.github.neoruaa.glasmio.glass.render.backdrops.layerBackdrop
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
+import io.github.neoruaa.glasmio.icons.*
+import io.github.neoruaa.glasmio.ui.*
 
 private val AccentLight = Color(0xFF0866FF)
 private val AccentDark = Color(0xFF6EA8FE)
@@ -94,11 +107,19 @@ fun ProfileScreen(
     onEditProfile: () -> Unit,
     scrollToTopTick: Int = 0,
 ) {
+    // In the iOS appearance, draw this same screen again inside Glasmio's theme.
+    if (com.githunt.android.ui.ios.LocalNavScrollHolder.current != null && !LocalIosSettings.current) {
+        com.githunt.android.ui.settings.IosSettingsTheme {
+            ProfileScreen(user, viewModel, onRefreshUser, onOpenSettings, onEditProfile, scrollToTopTick)
+        }
+        return
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val listState = rememberLazyListState()
+    com.githunt.android.ui.ios.RegisterNavScroll(listState)
     val base = remember { BuildConfig.API_BASE_URL.trimEnd('/') }
     val accent = if (isSystemInDarkTheme()) AccentDark else AccentLight
     var handledTick by rememberSaveable { mutableStateOf(scrollToTopTick) }
@@ -256,7 +277,7 @@ private fun Padded(content: @Composable () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
-        content()
+        AppStyled(content)
     }
 }
 
@@ -295,12 +316,16 @@ private fun ProfileHeader(
         }
     }
 
+    // The glass Settings button samples the cover. The button is not part of that layer.
+    val coverBackdrop = if (LocalIosSettings.current) rememberLayerBackdrop() else null
+
     Box(modifier = Modifier.fillMaxWidth()) {
         // Cover: the person's photo, or a soft grey gradient. Dark fade at the top keeps the status bar readable.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(coverHeight)
+                .then(if (coverBackdrop != null) Modifier.layerBackdrop(coverBackdrop) else Modifier)
                 .background(Brush.linearGradient(listOf(scheme.outline, scheme.surface))),
         ) {
             if (coverImageModel != null) {
@@ -394,7 +419,9 @@ private fun ProfileHeader(
             }
 
             // About
-            Column(
+            if (LocalIosSettings.current) {
+                IosAbout(user, onEdit, onGithub)
+            } else Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp, top = 28.dp),
@@ -460,7 +487,15 @@ private fun ProfileHeader(
             }
 
             // Content filter chips: the active one gets a soft tinted pill.
-            Row(
+            if (LocalIosSettings.current) {
+                com.githunt.android.ui.components.GhSegmentedPicker(
+                    items = tabs,
+                    selected = selected,
+                    onSelect = onSelectTab,
+                    label = { it.label },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
+                )
+            } else Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
@@ -526,7 +561,11 @@ private fun ProfileHeader(
                 .statusBarsPadding()
                 .padding(12.dp),
         ) {
-            Box(
+            if (coverBackdrop != null) {
+                CompositionLocalProvider(LocalGlassBackdrop provides coverBackdrop) {
+                    GlasmioIconButton(onSettings) { SfIcon("gearshape", "Settings") }
+                }
+            } else Box(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
@@ -575,6 +614,20 @@ private fun ActionButton(
     bordered: Boolean,
     onClick: () -> Unit,
 ) {
+    if (LocalIosSettings.current) {
+        com.githunt.android.ui.settings.SettingsButton(
+            text = text,
+            onClick = onClick,
+            modifier = modifier,
+            kind = if (bordered) {
+                com.githunt.android.ui.settings.ButtonKind.Outlined
+            } else {
+                com.githunt.android.ui.settings.ButtonKind.Primary
+            },
+            leading = { PathIcon(pathData = icon, tint = LocalContentColor.current, iconSize = 18.dp) },
+        )
+        return
+    }
     val shape = RoundedCornerShape(10.dp)
     Row(
         modifier = modifier
@@ -669,6 +722,35 @@ private fun ProfilePostCard(post: ProfilePost) {
     }
 }
 
+
+/** About and GitHub as an iOS grouped list. */
+@Composable
+private fun IosAbout(user: User, onEdit: () -> Unit, onGithub: () -> Unit) {
+    val bio = user.bio?.takeIf { it.isNotBlank() }
+    SettingsSection(title = "About", modifier = Modifier.padding(top = 20.dp)) {
+        SettingsGroup {
+            Text(
+                text = bio ?: "Add a bio so people know who you are.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (bio != null) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+            )
+            SettingsRow(title = "Edit bio", icon = NavIcons.Edit, onClick = onEdit, trailing = { ChevronTrailing() })
+            if (user.githubUsername != null) {
+                SettingsRow(
+                    title = "@${user.githubUsername}",
+                    icon = NavIcons.Code,
+                    onClick = onGithub,
+                    trailing = { ChevronTrailing() },
+                )
+            }
+        }
+    }
+}
 
 /**
  * Matches the web profile's cover-photo storage format.

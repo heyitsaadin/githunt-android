@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The iOS appearance uses Glasmio, whose libraries need Android 12 (API 31). The app itself
+         still supports Android 8+: the iOS option is only offered, and Glasmio only touched, on
+         Android 12 and newer. -->
+    <uses-sdk
+        tools:overrideLibrary="io.github.neoruaa.glasmio.core,io.github.neoruaa.glasmio.glass,io.github.neoruaa.glasmio.icons,io.github.neoruaa.glasmio.ui,io.github.neoruaa.glasmio.scaffold,com.nevoit.sfcompose.library" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -37,5 +44,10 @@
                     android:pathPrefix="/api/auth/verify-email" />
             </intent-filter>
         </activity>
+
+        <!-- Shows the saved crash log on the launch after a crash (see crash/CrashLog.kt). -->
+        <activity
+            android:name=".crash.CrashReportActivity"
+            android:exported="false" />
     </application>
 </manifest>

@@ -79,6 +79,8 @@ import com.githunt.android.ui.components.languageColor
 import com.githunt.android.ui.settings.SettingsGroup
 import com.githunt.android.ui.settings.SettingsRow
 import com.githunt.android.ui.theme.GhMotion
+import io.github.neoruaa.glasmio.glass.*
+import io.github.neoruaa.glasmio.ui.*
 import kotlinx.coroutines.launch
 
 private val LanguageOptions = listOf(
@@ -127,6 +129,7 @@ fun DiscoverScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
     val listState = rememberLazyListState()
+    com.githunt.android.ui.ios.RegisterNavScroll(listState)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var handledTick by rememberSaveable { mutableStateOf(scrollToTopTick) }
@@ -145,6 +148,11 @@ fun DiscoverScreen(
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             viewModel.messageShown()
         }
+    }
+
+    if (com.githunt.android.ui.ios.LocalNavScrollHolder.current != null) {
+        IosDiscover(viewModel, listState)
+        return
     }
 
     Column(
@@ -659,5 +667,194 @@ private fun LanguageMark(language: String, size: Dp) {
         } else {
             PathIcon(pathData = NavIcons.Code, tint = scheme.onBackground, iconSize = size)
         }
+    }
+}
+
+/** Explore in the iOS appearance: Glasmio title, search field and grouped filter rows. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun IosDiscover(viewModel: DiscoverViewModel, listState: androidx.compose.foundation.lazy.LazyListState) {
+    com.githunt.android.ui.settings.IosSettingsTheme {
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val scheme = MaterialTheme.colorScheme
+        val scope = rememberCoroutineScope()
+        var sortOpen by remember { mutableStateOf(false) }
+        var languageOpen by remember { mutableStateOf(false) }
+        val side = Modifier.padding(horizontal = 16.dp)
+
+        com.githunt.android.ui.ios.IosLargeTitlePage(
+            title = "Explore",
+            listState = listState,
+            refreshing = state.refreshing,
+            onRefresh = { viewModel.refresh() },
+            bottomInset = com.githunt.android.ui.components.LocalNavOverlayInset.current,
+            actions = {
+                GlasmioIconButton(onClick = { viewModel.toggleSearch() }) {
+                    io.github.neoruaa.glasmio.icons.SfIcon(
+                        if (state.searchOpen) "xmark" else "magnifyingglass",
+                        if (state.searchOpen) "Close search" else "Search",
+                    )
+                }
+            },
+        ) {
+            if (state.searchOpen) {
+                item(key = "search") {
+                    io.github.neoruaa.glasmio.ui.GlasmioGroupedList(side) {
+                        io.github.neoruaa.glasmio.ui.GlasmioTextField(
+                            value = state.searchInput,
+                            onValueChange = viewModel::onSearchInput,
+                            placeholder = "Search repos",
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    viewModel.submitSearch()
+                                    scope.launch { listState.scrollToItem(0) }
+                                },
+                            ),
+                        )
+                    }
+                }
+            }
+
+            item(key = "filters") {
+                if (state.search.isEmpty()) {
+                    SettingsGroup {
+                        SettingsRow(
+                            title = "Sort by",
+                            icon = sortIcon(state.mode),
+                            onClick = { sortOpen = true },
+                            trailing = { IosValue(state.mode.label) },
+                        )
+                        SettingsRow(
+                            title = "Language",
+                            leading = { LanguageMark(state.language, 23.dp) },
+                            onClick = { languageOpen = true },
+                            trailing = {
+                                IosValue(LanguageOptions.firstOrNull { it.first == state.language }?.second ?: "All")
+                            },
+                        )
+                    }
+                } else {
+                    SettingsGroup {
+                        SettingsRow(
+                            title = "Clear search",
+                            subtitle = "Results for \u201C${state.search}\u201D",
+                            icon = NavIcons.Close,
+                            onClick = {
+                                viewModel.toggleSearch()
+                                scope.launch { listState.scrollToItem(0) }
+                            },
+                        )
+                    }
+                }
+            }
+
+            if (state.loading && state.items.isEmpty()) {
+                items(3, key = { index -> "skeleton-$index" }) {
+                    Box(side) { com.githunt.android.ui.settings.AppStyled { RepoCardSkeleton() } }
+                }
+            } else if (state.items.isEmpty()) {
+                item(key = "empty") {
+                    com.githunt.android.ui.settings.SettingsNote(
+                        state.error
+                            ?: if (state.search.isNotEmpty()) "No repos matched that search." else "No projects found. Try a different filter.",
+                    )
+                    if (state.error != null) {
+                        com.githunt.android.ui.settings.SettingsActions {
+                            com.githunt.android.ui.settings.SettingsButton(text = "Try again", onClick = { viewModel.refresh() })
+                        }
+                    }
+                }
+            }
+
+            items(state.items, key = { it.key }) { item ->
+                Box(side) {
+                    com.githunt.android.ui.settings.AppStyled {
+                        RepoCard(
+                            item = item,
+                            clipped = item.fullName in state.clipped,
+                            onClipToggle = { viewModel.toggleClip(item) },
+                            onClipToCollection = { collection -> viewModel.clipInto(item, collection) },
+                        )
+                    }
+                }
+            }
+
+            item(key = "footer") {
+                if (state.hasMore) {
+                    LaunchedEffect(state.items.size) { viewModel.loadMore() }
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        if (state.loadingMore) {
+                            GhLoadingIndicator(diameter = 32.dp, color = scheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                if (state.error != null && state.items.isNotEmpty()) {
+                    com.githunt.android.ui.settings.SettingsActions {
+                        com.githunt.android.ui.settings.SettingsButton(
+                            text = "Couldn't load more. Retry",
+                            onClick = { viewModel.loadMore() },
+                        )
+                    }
+                }
+                if (!state.hasMore && state.items.isNotEmpty() && state.error == null) {
+                    com.githunt.android.ui.settings.SettingsNote("That's everything for now.")
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+
+        if (sortOpen) {
+            PickerSheet(title = "Sort by", onDismiss = { sortOpen = false }) { close ->
+                SettingsGroup {
+                    SortMode.values().forEach { option ->
+                        SettingsRow(
+                            title = option.label,
+                            subtitle = option.sublabel,
+                            icon = sortIcon(option),
+                            selected = option == state.mode,
+                            onClick = {
+                                viewModel.setMode(option)
+                                scope.launch { listState.scrollToItem(0) }
+                                close()
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        if (languageOpen) {
+            PickerSheet(title = "Language", onDismiss = { languageOpen = false }) { close ->
+                SettingsGroup {
+                    LanguageOptions.forEach { (value, name) ->
+                        SettingsRow(
+                            title = name,
+                            selected = value == state.language,
+                            leading = { LanguageMark(value, 24.dp) },
+                            onClick = {
+                                viewModel.setLanguage(value)
+                                scope.launch { listState.scrollToItem(0) }
+                                close()
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The value and chevron at the end of an iOS settings-style row. */
+@Composable
+private fun IosValue(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Spacer(Modifier.width(6.dp))
+        com.githunt.android.ui.settings.ChevronTrailing()
     }
 }

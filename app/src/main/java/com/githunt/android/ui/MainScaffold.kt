@@ -1,6 +1,10 @@
 package com.githunt.android.ui
 
+import android.os.Build
 import android.widget.Toast
+import com.githunt.android.data.settings.AppearanceSkin
+import com.githunt.android.ui.ios.IosSkinHost
+import com.githunt.android.ui.ios.IosSkinParams
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -128,6 +132,22 @@ fun MainScaffold(
     val themeMode by settingsViewModel.prefs.theme.collectAsState()
     val navStyle by settingsViewModel.prefs.navStyle.collectAsState()
     val navTheme by settingsViewModel.prefs.navTheme.collectAsState()
+    val appearanceSkin by settingsViewModel.prefs.appearanceSkin.collectAsState()
+    // The iOS appearance is built on Glasmio, which needs Android 12. Older phones keep Android.
+    val useIosSkin = appearanceSkin == AppearanceSkin.Ios && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    // Same behaviour as the classic and iOS docks: tapping the open tab scrolls it to the top.
+    val onIosSelect: (AppTab) -> Unit = { picked ->
+        if (picked == tab) {
+            when (picked) {
+                AppTab.Home -> homeTap++
+                AppTab.Discover -> discoverTap++
+                AppTab.Profile -> profileTap++
+            }
+        } else {
+            settingsViewModel.activityLog.record("Navigation", "Opened tab", picked.name)
+            tab = picked
+        }
+    }
     val darkTheme = when (themeMode) {
         ThemeMode.System -> isSystemInDarkTheme()
         ThemeMode.Light -> false
@@ -211,6 +231,16 @@ fun MainScaffold(
                     // the page mid-transition and made leaving Settings look like a sudden jump.
                     else -> TabsWithDock(
                         overlay = navStyle == NavStyle.Ios,
+                        ios = if (useIosSkin) {
+                            IosSkinParams(
+                                selected = tab,
+                                onSelect = onIosSelect,
+                                userId = user.id,
+                                darkTheme = darkTheme,
+                            )
+                        } else {
+                            null
+                        },
                         modifier = Modifier
                             .fillMaxSize()
                             .background(scheme.background),
@@ -316,7 +346,13 @@ private fun TabsWithDock(
     modifier: Modifier,
     content: @Composable (Modifier) -> Unit,
     dock: @Composable () -> Unit,
+    ios: IosSkinParams? = null,
 ) {
+    if (ios != null) {
+        // The iOS appearance brings its own Glasmio bar and search, so the dock above is not used.
+        IosSkinHost(params = ios, modifier = modifier, content = content)
+        return
+    }
     if (overlay) {
         val inset = IosNavOverlayHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         // The page is drawn into a layer as well as to the screen, so the glass bar can draw a

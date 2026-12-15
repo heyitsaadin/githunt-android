@@ -146,6 +146,10 @@ fun SettingsScaffold(
     onBack: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsScaffold(title, onBack, content)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     // When the host provides page state, the scroll position and the collapsed title survive the
     // page being left and returned to. Without it the page keeps its own state, as before.
@@ -213,6 +217,10 @@ fun SettingsSection(
     first: Boolean = false,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsSection(title, modifier, description, content)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     Column(modifier = modifier.fillMaxWidth()) {
         Column(
@@ -254,6 +262,10 @@ fun SettingsGroup(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsGroup(modifier, content)
+        return
+    }
     CompositionLocalProvider(LocalInSettingsGroup provides true) {
         Column(
             modifier = modifier
@@ -284,6 +296,10 @@ fun SettingsRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsRow(title, modifier, subtitle, icon, leading, danger, enabled, selected, onClick, trailing)
+        return
+    }
     val inGroup = LocalInSettingsGroup.current
     val tick = rememberTick()
     val tint = if (danger) scheme.error else scheme.onSurface
@@ -364,6 +380,10 @@ fun SettingsPickerRow(
     content: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsPickerRow(title, modifier, subtitle, content)
+        return
+    }
     val inGroup = LocalInSettingsGroup.current
     Column(
         modifier = modifier
@@ -409,6 +429,10 @@ fun SettingsPickerRow(
 
 @Composable
 fun ChevronTrailing() {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosChevron()
+        return
+    }
     PathIcon(
         pathData = NavIcons.ChevronRight,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -453,6 +477,10 @@ fun AvatarCircle(url: String?, size: Dp = 40.dp) {
 
 @Composable
 fun SettingsNote(text: String, modifier: Modifier = Modifier, error: Boolean = false) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsText(text, modifier, error)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     Text(
         text = text,
@@ -466,6 +494,10 @@ fun SettingsNote(text: String, modifier: Modifier = Modifier, error: Boolean = f
 
 @Composable
 fun SettingsBody(text: String, modifier: Modifier = Modifier) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsText(text, modifier)
+        return
+    }
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
@@ -485,6 +517,10 @@ fun SettingsCallout(
     modifier: Modifier = Modifier,
     iconTint: Color = MaterialTheme.colorScheme.onBackground,
 ) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsCallout(iconPath, title, body, modifier, iconTint)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(24.dp)
     Row(
@@ -532,6 +568,13 @@ fun SettingsField(
     maxLength: Int? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsField(
+            label, value, onValueChange, modifier, hint, placeholder,
+            password, enabled, singleLine, minLines, maxLength,
+        )
+        return
+    }
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
@@ -588,6 +631,10 @@ fun SettingsButton(
 ) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosSettingsButton(text, onClick, modifier, kind, loading, enabled, leading)
+        return
+    }
     val corner = animatedPressCorner(interaction, rest = 26.dp, pressed = 14.dp)
     val shape = RoundedCornerShape(corner)
     val sized = modifier.height(52.dp)
@@ -652,6 +699,10 @@ fun ConfirmDialog(
     cancelLabel: String = "Cancel",
     destructive: Boolean = false,
 ) {
+    if (com.githunt.android.ui.components.LocalIosSettings.current) {
+        IosConfirmDialog(title, text, confirmLabel, onConfirm, onDismiss, cancelLabel, destructive)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -672,6 +723,18 @@ fun ConfirmDialog(
             TextButton(onClick = onDismiss) { Text(cancelLabel, fontWeight = FontWeight.SemiBold) }
         },
     )
+}
+
+/** The mark on a choice row: a radio button, or in the iOS appearance a checkmark. */
+@Composable
+fun SettingsChoiceMark(selected: Boolean, enabled: Boolean = true) {
+    if (!com.githunt.android.ui.components.LocalIosSettings.current) {
+        androidx.compose.material3.RadioButton(selected = selected, onClick = null, enabled = enabled)
+    } else if (selected) {
+        PathIcon(pathData = NavIcons.Check, tint = MaterialTheme.colorScheme.primary, iconSize = 22.dp)
+    } else {
+        Spacer(Modifier.width(22.dp))
+    }
 }
 
 // ---- Helpers ----

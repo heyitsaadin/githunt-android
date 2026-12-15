@@ -62,12 +62,25 @@ jobs:
     # Add any setup steps before running the `github/codeql-action/init` action.
     # This includes steps like installing compilers or runtimes (`actions/setup-node`
     # or others). This is typically only required for manual builds.
-    - name: Set up JDK 17
+    # The app now builds with JDK 21 and Android SDK 37.1 (needed by Glasmio), same as Android CI.
+    - name: Set up JDK 21
       if: matrix.language == 'java-kotlin'
       uses: actions/setup-java@v6
       with:
         distribution: temurin
-        java-version: '17'
+        java-version: '21'
+
+    - name: Set up Android SDK tools
+      if: matrix.language == 'java-kotlin'
+      uses: android-actions/setup-android@v3
+      with:
+        cmdline-tools-version: 15859902
+        packages: platform-tools
+        log-accepted-android-sdk-licenses: false
+
+    - name: Install Android 37.1 platform
+      if: matrix.language == 'java-kotlin'
+      run: sdkmanager 'platforms;android-37.1'
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL
