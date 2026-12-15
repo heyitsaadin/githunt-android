@@ -1,54 +1,61 @@
 package com.githunt.android.ui.ios
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.view.WindowManager
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
-import com.githunt.android.ui.feed.AiMessage
-import kotlinx.coroutines.delay
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -58,54 +65,74 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.foundation.layout.add
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogWindowProvider
 import com.githunt.android.ui.components.AppTab
-import com.githunt.android.ui.components.ChatBubble
 import com.githunt.android.ui.components.ClipState
+import com.githunt.android.ui.components.GhLoadingIndicator
 import com.githunt.android.ui.components.LocalNavOverlayInset
-import com.githunt.android.ui.components.TypingBubble
+import com.githunt.android.ui.components.RepoCard
+import com.githunt.android.ui.components.RepoCardSkeleton
 import com.githunt.android.ui.components.rememberClipState
+import com.githunt.android.ui.feed.AiMessage
 import com.githunt.android.ui.feed.AiSearchState
-import com.githunt.android.ui.feed.aiMessageResults
 import com.githunt.android.ui.feed.aiResultItemCount
 import com.githunt.android.ui.feed.rememberAiSearchState
 import com.githunt.android.ui.theme.LocalGhMono
 import io.github.neoruaa.glasmio.core.*
 import io.github.neoruaa.glasmio.glass.*
+import io.github.neoruaa.glasmio.glass.render.Backdrop
 import io.github.neoruaa.glasmio.glass.render.backdrops.layerBackdrop
 import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
 import io.github.neoruaa.glasmio.icons.*
 import io.github.neoruaa.glasmio.scaffold.*
 import io.github.neoruaa.glasmio.ui.*
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /*
  * The iOS appearance. The bottom navigation and the search button are Glasmio's own components
@@ -147,6 +174,9 @@ fun RegisterNavScroll(state: ScrollableState) {
 }
 
 private const val SearchKey = "Search"
+
+/** The longest message the AI search box accepts. */
+private const val MaxMessageChars = 1000
 
 /** The arrow on the round send button, like a chat app's. White; the button supplies the colour. */
 private val SendArrowIcon: ImageVector by lazy {
@@ -267,6 +297,17 @@ private fun tabItems(selected: AppTab): List<GlasmioTabItem<String>> = listOf(
     GlasmioTabItem(AppTab.Profile.name, "Profile", SfSymbol.PersonFilled),
 )
 
+private fun Context.findActivity(): Activity? {
+    var current = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        val base = current.baseContext
+        if (base === current) return null
+        current = base
+    }
+    return current as? Activity
+}
+
 @Composable
 private fun IosSkinBody(
     params: IosSkinParams,
@@ -281,7 +322,6 @@ private fun IosSkinBody(
 
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
-    var searchSourceBounds by remember { mutableStateOf<Rect?>(null) }
     val searchTransition = rememberGlasmioSearchTransition(searchActive)
 
     val scrollHolder = remember { NavScrollHolder() }
@@ -290,24 +330,67 @@ private fun IosSkinBody(
         enabled = !searchActive,
     )
 
-    // The existing GitHunt AI search, unchanged. Only its box is Glasmio's now.
+    // The existing GitHunt AI search, unchanged. Only its box is Glasmio-styled now.
     val ai = rememberAiSearchState()
     val clips = rememberClipState(params.userId)
-    // One list state for the conversation, so it keeps its place whether Glasmio draws it (you are
-    // typing) or it sits behind the empty search box (you just sent a message).
     val aiListState = rememberLazyListState()
-    // Glasmio only hands its results padding to the typing view, so the same padding is rebuilt
-    // here: status bar on top, and room at the bottom for the keyboard and the search box.
+
     val density = LocalDensity.current
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     val searchHeight = LocalGlassDimensions.current.iconButtonSize
     val topInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top)
     val navInsets = WindowInsets.navigationBars
     val imeInsets = WindowInsets.ime
-    val conversationPadding = remember(topInsets, navInsets, imeInsets, density, searchHeight) {
+    // The composer rides on the keyboard: nav bar or keyboard, whichever is taller, plus a gap.
+    val bottomInsets = remember(navInsets, imeInsets) {
+        navInsets.union(imeInsets.add(WindowInsets(bottom = 8.dp))).only(WindowInsetsSides.Bottom)
+    }
+    // The composer grows upwards as the message gets longer, so the conversation keeps clear of
+    // however tall it is right now.
+    var composerHeightPx by remember { mutableIntStateOf(0) }
+    val composerHeight = maxOf(with(density) { composerHeightPx.toDp() }, searchHeight)
+    val conversationPadding = remember(topInsets, bottomInsets, density, composerHeight) {
         topInsets
-            .add(navInsets.union(imeInsets.add(WindowInsets(bottom = 8.dp))).only(WindowInsetsSides.Bottom))
-            .add(WindowInsets(bottom = searchHeight + 8.dp))
+            .add(bottomInsets)
+            .add(WindowInsets(bottom = composerHeight + 8.dp))
             .asPaddingValues(density)
+    }
+
+    // The composer places itself on the keyboard, so the window must not also resize or pan.
+    val view = LocalView.current
+    DisposableEffect(searchActive, view) {
+        val window = (view.parent as? DialogWindowProvider)?.window ?: view.context.findActivity()?.window
+        val previous = window?.attributes?.softInputMode
+        if (searchActive && window != null && previous != null) {
+            window.setSoftInputMode(
+                (previous and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or
+                    WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING,
+            )
+        }
+        onDispose {
+            if (searchActive && window != null && previous != null) window.setSoftInputMode(previous)
+        }
+    }
+
+    val imeVisible by remember(imeInsets, density) { derivedStateOf { imeInsets.getBottom(density) > 0 } }
+    val dismiss: () -> Unit = {
+        focusManager.clearFocus()
+        keyboard?.hide()
+        query = TextFieldValue()
+        searchActive = false
+        ai.clear()
+    }
+    // Back first closes the keyboard (the system does that); the next Back closes the search.
+    BackHandler(enabled = searchActive && !imeVisible, onBack = dismiss)
+
+    val sendText: (String) -> Unit = { text ->
+        val trimmed = text.trim()
+        if (trimmed.isNotEmpty() && !ai.loading) {
+            ai.input = trimmed
+            ai.submit()
+            query = TextFieldValue()
+        }
     }
 
     // Glasmio 0.1.6 only has the portrait bar. The landscape style (glasmioNavigationBarStyle and
@@ -325,50 +408,7 @@ private fun IosSkinBody(
         }
     }
 
-    // Typing a message pops a round send button up beside the cross, like a chat app. Glasmio's
-    // search toolbar has no slot for one, so it is drawn over the end of the field (where the
-    // field's own clear-text circle sits), on the same bottom insets as the toolbar.
-    val sendInsets = remember(navInsets, imeInsets) {
-        navInsets.union(imeInsets.add(WindowInsets(bottom = 8.dp))).only(WindowInsetsSides.Bottom)
-    }
-    val sendNow: () -> Unit = {
-        val text = query.text
-        if (text.isNotBlank() && !ai.loading) {
-            ai.input = text
-            ai.submit()
-            query = TextFieldValue()
-        }
-    }
-
-    Box(modifier) {
-    GlasmioFloatingSearch(
-        active = searchActive,
-        query = query,
-        onQueryChange = { query = it },
-        onSearch = { text ->
-            // Send, then empty the box like a chat app. Skipped while a reply is still loading,
-            // so the text is not thrown away without being sent.
-            if (text.isNotBlank() && !ai.loading) {
-                ai.input = text
-                ai.submit()
-                query = TextFieldValue()
-            }
-        },
-        onDismiss = {
-            searchActive = false
-            ai.clear()
-        },
-        placeholder = "Search repositories, users or ask GitHunt AI",
-        cancelLabel = "Cancel",
-        modifier = Modifier,
-        backdrop = navigationBackdrop,
-        handleBack = true,
-        transition = searchTransition,
-        sourceBoundsInWindow = searchSourceBounds,
-        results = { padding ->
-            AppTheme(theme) { IosAiResults(ai, clips, aiListState, padding) }
-        },
-    ) {
+    Box(modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
             Box(
                 Modifier.fillMaxSize()
@@ -385,12 +425,17 @@ private fun IosSkinBody(
                     }
                 }
 
-                // Glasmio only draws the results while the box has text, so clearing the box after
-                // a send used to blank the chat. While the box is empty the conversation is drawn
-                // here instead, inside the recorded layer so the glass search bar refracts it.
-                if (searchActive && query.text.isEmpty() && ai.hasConversation) {
+                // The AI chat lives here, inside the recorded layer, so the glass composer
+                // refracts it. With nothing said yet it shows the GitHunt AI welcome.
+                AnimatedVisibility(visible = searchActive, enter = fadeIn(), exit = fadeOut()) {
                     Box(Modifier.fillMaxSize().background(theme.scheme.background)) {
-                        AppTheme(theme) { IosAiResults(ai, clips, aiListState, conversationPadding) }
+                        AppTheme(theme) {
+                            if (ai.hasConversation) {
+                                IosAiResults(ai, clips, aiListState, conversationPadding)
+                            } else {
+                                AiWelcome(onPick = sendText, padding = conversationPadding)
+                            }
+                        }
                     }
                 }
             }
@@ -409,7 +454,6 @@ private fun IosSkinBody(
                         compactProgress = navigationScroll.compactProgress,
                         detachTrailingItem = true,
                         backdrop = bottomBackdrop,
-                        onItemBoundsChanged = { key, bounds -> if (key == SearchKey) searchSourceBounds = bounds },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .graphicsLayer {
@@ -431,48 +475,245 @@ private fun IosSkinBody(
                 }
             }
         }
-    }
 
-    // The send button: pops in beside the cross as soon as there is text to send.
-    val sendColor = LocalGlassColors.current.accent
-    Box(
-        Modifier
-            .align(Alignment.BottomEnd)
-            .windowInsetsPadding(sendInsets)
-            // 8dp page margin + the cross + the 8dp gap + the field's 12dp end padding.
-            .padding(end = 8.dp + searchHeight + 8.dp + 12.dp)
-            .height(searchHeight),
-        contentAlignment = Alignment.Center,
-    ) {
-        AnimatedVisibility(
-            visible = searchActive && query.text.isNotBlank(),
-            enter = scaleIn(spring(dampingRatio = 0.55f, stiffness = 600f), initialScale = 0.3f) + fadeIn(),
-            exit = scaleOut(targetScale = 0.3f) + fadeOut(),
-        ) {
-            Box(
-                Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(sendColor.copy(alpha = if (ai.loading) 0.4f else 1f))
-                    .clickable(enabled = !ai.loading, onClick = sendNow),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = SendArrowIcon,
-                    contentDescription = "Send",
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-    }
+        IosAiComposer(
+            active = searchActive,
+            progress = searchTransition.progressState,
+            query = query,
+            onQueryChange = { query = it },
+            loading = ai.loading,
+            onSend = { sendText(query.text) },
+            onCancel = dismiss,
+            backdrop = navigationBackdrop,
+            onHeightChanged = { composerHeightPx = it },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .windowInsetsPadding(bottomInsets)
+                .padding(horizontal = 8.dp),
+        )
     }
 }
 
 /**
- * The AI search's conversation and results, in the floating search's results area. It is the same
- * AiSearchState the Home search box uses: the same replies, the same "Search for this repo" link
- * and the same repo cards. Press the search key on the keyboard to ask.
+ * The message box. It grows out of the search button, sits on the keyboard, and gets taller
+ * upwards as the message gets longer (up to six lines, then it scrolls inside). A round send
+ * button pops in at its end as soon as there is something to send; the cross closes the search.
+ */
+@Composable
+private fun IosAiComposer(
+    active: Boolean,
+    progress: State<Float>,
+    query: TextFieldValue,
+    onQueryChange: (TextFieldValue) -> Unit,
+    loading: Boolean,
+    onSend: () -> Unit,
+    onCancel: () -> Unit,
+    backdrop: Backdrop,
+    onHeightChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalGlassColors.current
+    val controlHeight = LocalGlassDimensions.current.iconButtonSize
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(active) {
+        if (active) {
+            withFrameNanos { }
+            runCatching { focusRequester.requestFocus() }
+            keyboard?.show()
+        }
+    }
+
+    val p = progress.value.coerceIn(0f, 1f)
+    if (!active && p <= 0f) return
+    val reveal = ((p - 0.25f) / 0.45f).coerceIn(0f, 1f)
+    val cancelReveal = ((p - 0.35f) / 0.45f).coerceIn(0f, 1f)
+    val hasText = query.text.isNotBlank()
+
+    Row(
+        modifier = modifier
+            // Grows leftwards from the size of the search button to the full width.
+            .layout { measurable, constraints ->
+                val maxWidth = constraints.maxWidth
+                val start = minOf(controlHeight.roundToPx(), maxWidth)
+                val width = (start + (maxWidth - start) * p).roundToInt().coerceIn(start, maxWidth)
+                val placeable = measurable.measure(
+                    Constraints(minWidth = width, maxWidth = width, minHeight = 0, maxHeight = constraints.maxHeight),
+                )
+                layout(maxWidth, placeable.height) { placeable.place(maxWidth - width, 0) }
+            }
+            .onSizeChanged { onHeightChanged(it.height) },
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        GlassSurface(
+            modifier = Modifier.weight(1f).heightIn(min = controlHeight),
+            backdrop = backdrop,
+            shape = RoundedCornerShape(controlHeight / 2),
+            style = GlassSurfaceStyle.Navigation,
+            contentAlignment = Alignment.BottomStart,
+        ) {
+            val glass = LocalGlassColors.current
+            Row(
+                Modifier.fillMaxWidth().graphicsLayer { alpha = reveal },
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Box(
+                    Modifier.padding(start = 12.dp).height(controlHeight),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    SfIcon("magnifyingglass", null, size = 16.dp, tint = glass.secondaryContent)
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier.weight(1f).heightIn(min = controlHeight).padding(vertical = 12.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    BasicTextField(
+                        value = query,
+                        onValueChange = { if (it.text.length <= MaxMessageChars) onQueryChange(it) },
+                        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                        textStyle = IosTypography.body.copy(color = glass.content),
+                        cursorBrush = SolidColor(glass.accent),
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Sentences,
+                            imeAction = ImeAction.Default,
+                        ),
+                        maxLines = 6,
+                        decorationBox = { inner ->
+                            Box {
+                                if (query.text.isEmpty()) {
+                                    Text(
+                                        text = "Search repositories, users or ask GitHunt AI",
+                                        style = IosTypography.body,
+                                        color = glass.tertiaryContent,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                inner()
+                            }
+                        },
+                    )
+                }
+                AnimatedVisibility(
+                    visible = hasText,
+                    enter = scaleIn(spring(dampingRatio = 0.55f, stiffness = 600f), initialScale = 0.3f) +
+                        fadeIn() + expandHorizontally(),
+                    exit = scaleOut(targetScale = 0.3f) + fadeOut() + shrinkHorizontally(),
+                ) {
+                    Box(
+                        Modifier.padding(horizontal = 7.dp).height(controlHeight),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(colors.accent.copy(alpha = if (loading) 0.4f else 1f))
+                                .clickable(enabled = !loading, onClick = onSend),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = SendArrowIcon,
+                                contentDescription = "Send",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+                if (!hasText) Spacer(Modifier.width(12.dp))
+            }
+        }
+        Spacer(Modifier.width(8.dp * cancelReveal))
+        Box(
+            Modifier
+                .width(controlHeight * cancelReveal)
+                .height(controlHeight)
+                .graphicsLayer {
+                    alpha = cancelReveal
+                    val scale = 0.85f + 0.15f * cancelReveal
+                    scaleX = scale
+                    scaleY = scale
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            GlasmioIconButton(
+                onClick = onCancel,
+                backdrop = backdrop,
+                style = GlassSurfaceStyle.Navigation,
+                size = controlHeight,
+                enabled = cancelReveal > 0.5f,
+            ) {
+                SfIcon("xmark", "Cancel", size = 20.dp, tint = LocalGlassColors.current.content)
+            }
+        }
+    }
+}
+
+/** What the search shows before anything has been said: who is here, and a few ways to start. */
+@Composable
+private fun AiWelcome(onPick: (String) -> Unit, padding: PaddingValues) {
+    val direction = LocalLayoutDirection.current
+    val scheme = MaterialTheme.colorScheme
+    val accent = LocalGlassColors.current.accent
+    val suggestions = listOf(
+        "Find me a random repository",
+        "Best Kotlin libraries for Android",
+        "Trending Python projects",
+        "Cool open-source tools for developers",
+    )
+    Box(
+        Modifier
+            .fillMaxSize()
+            .padding(
+                start = padding.calculateStartPadding(direction) + 20.dp,
+                end = padding.calculateEndPadding(direction) + 20.dp,
+                top = padding.calculateTopPadding() + 20.dp,
+                bottom = padding.calculateBottomPadding() + 4.dp,
+            ),
+    ) {
+        Column(Modifier.align(Alignment.TopStart), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(
+                    imageVector = SearchSparkleIcon,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(30.dp),
+                )
+                Text("GitHunt AI", style = IosTypography.largeTitle, color = scheme.onBackground)
+            }
+            Text(
+                text = "Ask anything, or describe the repo you want. I'll find it and show it right here.",
+                style = IosTypography.subheadline,
+                color = scheme.onSurfaceVariant,
+            )
+        }
+        Column(
+            Modifier.align(Alignment.BottomStart),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Try asking", style = IosTypography.caption, color = scheme.onSurfaceVariant)
+            suggestions.forEach { suggestion ->
+                Text(
+                    text = suggestion,
+                    style = IosTypography.subheadline,
+                    color = scheme.onSurface,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(scheme.surfaceVariant)
+                        .clickable { onPick(suggestion) }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The AI search's conversation, in the same AiSearchState the Home search box uses: the same
+ * replies, the same "Search for this repo" link and the same repo cards. Each reply that found
+ * repos has its cards right under it, like a message from GitHunt AI.
  */
 @Composable
 private fun IosAiResults(
@@ -482,17 +723,19 @@ private fun IosAiResults(
     padding: PaddingValues,
 ) {
     val direction = LocalLayoutDirection.current
+    // Messages already shown once; only a message seen for the first time animates in.
+    val seen = remember { mutableSetOf<Long>() }
 
     // Ask the server which of the found repos are already clipped, so the cards show it.
     val found = state.messages.sumOf { it.block?.items?.size ?: 0 }
     LaunchedEffect(found) {
         state.messages.forEach { message -> message.block?.items?.let { clips.sync(it) } }
     }
+
     val shown = state.messages.filter { it.role == "user" || it.content.isNotBlank() }
     // Keep the newest message in view. Repo cards are list items of their own under each reply, so
-    // the newest message's position is the rows before it plus the cards under those rows.
-    val newestRow = (if (state.hasConversation) 0 else 1) +
-        shown.dropLast(1).sumOf { 1 + aiResultItemCount(it) }
+    // the newest message's position is the header, the rows before it, and the cards under those.
+    val newestRow = 1 + shown.dropLast(1).sumOf { 1 + aiResultItemCount(it) }
     LaunchedEffect(shown.size, state.loading, shown.lastOrNull()?.block?.items?.size) {
         if (shown.isNotEmpty()) listState.animateScrollToItem(newestRow)
     }
@@ -508,21 +751,26 @@ private fun IosAiResults(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (!state.hasConversation) {
-            item(key = "ai-hint") {
+        item(key = "ai-header") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = SearchSparkleIcon,
+                    contentDescription = null,
+                    tint = LocalGlassColors.current.accent,
+                    modifier = Modifier.size(22.dp),
+                )
                 Text(
-                    text = "Type a message and tap send to ask GitHunt AI or find a repo.",
-                    fontFamily = LocalGhMono.current,
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                    text = "GitHunt AI",
+                    style = IosTypography.headline,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
             }
         }
         // Glasmio's own Messages look: blue bubbles on the right for you, grey ones on the left for
         // the AI, and the little tail only on the last bubble of a run.
-        // Each reply that found repos has its cards right under it, like a message from GitHunt AI.
         shown.forEachIndexed { index, message ->
             item(key = message.id) {
                 AiMessageRow(
@@ -530,11 +778,52 @@ private fun IosAiResults(
                     message = message,
                     outgoing = message.role == "user",
                     showTail = shown.getOrNull(index + 1)?.role != message.role,
+                    enter = remember(message.id) { seen.add(message.id) },
                 )
             }
-            aiMessageResults(message, clips)
+            iosMessageResults(message, clips)
         }
-        if (state.loading) item(key = "ai-typing") { AiTypingRow() }
+        if (state.loading) item(key = "ai-typing") { Box(Modifier.animateItem()) { AiTypingRow() } }
+    }
+}
+
+/** The repo cards under one AI reply. Same cards as the feed; they ease in and slide into place. */
+private fun LazyListScope.iosMessageResults(m: AiMessage, clips: ClipState) {
+    val block = m.block ?: return
+    when {
+        block.loading -> item(key = "ai-res-${m.id}-loading") {
+            Box(Modifier.animateItem()) { RepoCardSkeleton() }
+        }
+        block.error != null -> item(key = "ai-res-${m.id}-error") {
+            Text(
+                text = block.error,
+                fontFamily = LocalGhMono.current,
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.animateItem(),
+            )
+        }
+        block.items.isNullOrEmpty() -> item(key = "ai-res-${m.id}-empty") {
+            Text(
+                text = "Nothing matched. Try describing it differently.",
+                fontFamily = LocalGhMono.current,
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp).animateItem(),
+            )
+        }
+        else -> items(block.items.orEmpty(), key = { "ai-res-${m.id}-${it.fullName}" }) { repo ->
+            Box(Modifier.animateItem()) {
+                RepoCard(
+                    item = repo,
+                    clipped = clips.isClipped(repo.fullName),
+                    onClipToggle = if (clips.enabled) ({ clips.toggle(repo) }) else null,
+                    showClipButton = false,
+                    onClipToCollection = { collection -> clips.save(repo, collection) },
+                )
+            }
+        }
     }
 }
 
@@ -545,11 +834,28 @@ private fun AiMessageRow(
     message: AiMessage,
     outgoing: Boolean,
     showTail: Boolean,
+    enter: Boolean,
 ) {
     val scheme = MaterialTheme.colorScheme
     val pending = message.pending
+    // A new message rises from the bottom corner it speaks from, with a soft spring.
+    val appear = remember(message.id) { Animatable(if (enter) 0f else 1f) }
+    LaunchedEffect(message.id) {
+        if (enter) appear.animateTo(1f, spring(dampingRatio = 0.78f, stiffness = 320f))
+    }
     Column(
-        Modifier.fillMaxWidth(),
+        Modifier
+            .animateItem()
+            .fillMaxWidth()
+            .graphicsLayer {
+                val v = appear.value
+                alpha = v.coerceIn(0f, 1f)
+                translationY = (1f - v) * 28.dp.toPx()
+                val s = 0.9f + 0.1f * v
+                scaleX = s
+                scaleY = s
+                transformOrigin = TransformOrigin(if (outgoing) 1f else 0f, 1f)
+            },
         horizontalAlignment = if (outgoing) Alignment.End else Alignment.Start,
     ) {
         BoxWithConstraints(
@@ -614,16 +920,10 @@ private fun AiReplyText(state: AiSearchState, message: AiMessage) {
     Text(styled)
 }
 
-/** Three pulsing dots in a grey bubble while the AI is working on a reply. */
+/** While the AI works on a reply: the app's own morphing loader in a grey bubble. */
 @Composable
 private fun AiTypingRow() {
-    val dotAlpha by rememberInfiniteTransition(label = "ai-typing").animateFloat(
-        initialValue = 0.3f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(600), RepeatMode.Reverse),
-        label = "ai-typing-alpha",
-    )
     GlasmioMessageBubble(outgoing = false) {
-        Text("\u2022 \u2022 \u2022", modifier = Modifier.graphicsLayer { alpha = dotAlpha })
+        GhLoadingIndicator(color = MaterialTheme.colorScheme.onSurface, diameter = 24.dp)
     }
 }
