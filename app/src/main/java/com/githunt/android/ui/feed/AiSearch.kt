@@ -61,6 +61,7 @@ import com.githunt.android.GitHuntApp
 import com.githunt.android.data.ai.AiChatMessage
 import com.githunt.android.data.ai.AiRepository
 import com.githunt.android.data.feed.RepoItem
+import com.githunt.android.data.feed.toRepoItemOrNull
 import com.githunt.android.data.net.ApiResult
 import com.githunt.android.ui.components.CardIcons
 import com.githunt.android.ui.components.ChatBubble
