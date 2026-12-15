@@ -77,6 +77,8 @@ fun AppBottomNav(
     avatarUrl: String?,
     onSelect: (AppTab) -> Unit,
     modifier: Modifier = Modifier,
+    /** When set, a fourth "Ask AI" slot is added at the end of the bar. */
+    onSearch: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
