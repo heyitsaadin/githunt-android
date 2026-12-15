@@ -519,6 +519,23 @@ internal fun LazyListScope.aiSearchResults(state: AiSearchState, clips: ClipStat
                 )
             }
         }
+        aiMessageResults(m, clips)
+    }
+}
+
+/** How many list items [aiMessageResults] adds for [m], so a caller can work out list positions. */
+internal fun aiResultItemCount(m: AiMessage): Int {
+    val block = m.block ?: return 0
+    return when {
+        block.loading || block.error != null -> 1
+        else -> block.items.orEmpty().size.coerceAtLeast(1)
+    }
+}
+
+/** One search's results as repo cards: used under the Home box and under each AI reply. */
+internal fun LazyListScope.aiMessageResults(m: AiMessage, clips: ClipState? = null) {
+    val block = m.block ?: return
+    run {
         when {
             block.loading -> item(key = "ai-res-${m.id}-loading") { RepoCardSkeleton() }
             block.error != null -> item(key = "ai-res-${m.id}-error") {
