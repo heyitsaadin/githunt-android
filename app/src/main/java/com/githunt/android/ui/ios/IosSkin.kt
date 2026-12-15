@@ -522,17 +522,19 @@ private fun IosAiResults(
         }
         // Glasmio's own Messages look: blue bubbles on the right for you, grey ones on the left for
         // the AI, and the little tail only on the last bubble of a run.
-        val shown = state.messages.filter { it.role == "user" || it.content.isNotBlank() }
-        itemsIndexed(shown, key = { _, message -> message.id }) { index, message ->
-            AiMessageRow(
-                state = state,
-                message = message,
-                outgoing = message.role == "user",
-                showTail = shown.getOrNull(index + 1)?.role != message.role,
-            )
+        // Each reply that found repos has its cards right under it, like a message from GitHunt AI.
+        shown.forEachIndexed { index, message ->
+            item(key = message.id) {
+                AiMessageRow(
+                    state = state,
+                    message = message,
+                    outgoing = message.role == "user",
+                    showTail = shown.getOrNull(index + 1)?.role != message.role,
+                )
+            }
+            aiMessageResults(message, clips)
         }
         if (state.loading) item(key = "ai-typing") { AiTypingRow() }
-        aiSearchResults(state, clips)
     }
 }
 
