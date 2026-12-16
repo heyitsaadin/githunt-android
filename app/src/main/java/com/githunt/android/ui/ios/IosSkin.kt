@@ -872,6 +872,13 @@ private fun LazyItemScope.AiMessageRow(
                 contentColor = if (message.isError) scheme.onErrorContainer else Color.Unspecified,
             ) {
                 if (outgoing) Text(message.content) else AiReplyText(state, message)
+                if (!outgoing) {
+                    AiSearchSteps(
+                        searches = message.searches,
+                        color = LocalContentColor.current.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
                 if (pending != null) {
                     val busy = message.block != null
                     Text(
