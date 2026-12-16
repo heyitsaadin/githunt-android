@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.githunt.android.GitHuntApp
 import com.githunt.android.data.ai.AiChatMessage
 import com.githunt.android.data.ai.AiRepository
+import com.githunt.android.data.ai.AiSearchStep
 import com.githunt.android.data.feed.RepoItem
 import com.githunt.android.data.feed.toRepoItemOrNull
 import com.githunt.android.data.net.ApiResult
