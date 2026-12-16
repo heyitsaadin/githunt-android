@@ -113,7 +113,40 @@ data class AiMessage(
     val block: AiSearchBlock? = null,
     /** True while this reply is still typing in; cleared once it has finished. */
     val animate: Boolean = false,
+    /** The GitHub searches the AI ran to write this reply, shown under it. */
+    val searches: List<AiSearchStep> = emptyList(),
 )
+
+/**
+ * What the AI did to get its answer: one line per GitHub search it ran, e.g.
+ * Searched GitHub for "cpp game" . 8 repos. [color] is passed in so it fits whichever bubble it is in.
+ */
+@Composable
+fun AiSearchSteps(searches: List<AiSearchStep>, color: Color, modifier: Modifier = Modifier) {
+    if (searches.isEmpty()) return
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        searches.forEach { step ->
+            val outcome = when {
+                step.failed -> "failed"
+                step.count == 0 -> "no repos"
+                step.count == 1 -> "1 repo"
+                else -> "${step.count} repos"
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                PathIcon(pathData = CardIcons.Search, tint = color, iconSize = 12.dp, strokeWidth = 1.8f)
+                Text(
+                    text = "Searched GitHub for \u201C${step.q}\u201D \u00B7 $outcome",
+                    fontFamily = LocalGhMono.current,
+                    fontSize = 12.sp,
+                    color = color,
+                )
+            }
+        }
+    }
+}
 
 /**
  * The Home AI search box, like the website's. Each message goes to /api/ai-search, which reads
