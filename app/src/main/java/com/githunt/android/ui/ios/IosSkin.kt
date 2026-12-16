@@ -121,6 +121,7 @@ import com.githunt.android.ui.components.RepoCardSkeleton
 import com.githunt.android.ui.components.rememberClipState
 import com.githunt.android.ui.feed.AiMessage
 import com.githunt.android.ui.feed.AiSearchState
+import com.githunt.android.ui.feed.AiSearchSteps
 import com.githunt.android.ui.feed.aiResultItemCount
 import com.githunt.android.ui.feed.rememberAiSearchState
 import com.githunt.android.ui.theme.LocalGhMono
