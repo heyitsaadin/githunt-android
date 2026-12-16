@@ -121,6 +121,7 @@ import com.githunt.android.ui.components.RepoCardSkeleton
 import com.githunt.android.ui.components.rememberClipState
 import com.githunt.android.ui.feed.AiMessage
 import com.githunt.android.ui.feed.AiSearchState
+import com.githunt.android.ui.feed.AiSearchSteps
 import com.githunt.android.ui.feed.aiResultItemCount
 import com.githunt.android.ui.feed.rememberAiSearchState
 import com.githunt.android.ui.theme.LocalGhMono
@@ -871,6 +872,13 @@ private fun LazyItemScope.AiMessageRow(
                 contentColor = if (message.isError) scheme.onErrorContainer else Color.Unspecified,
             ) {
                 if (outgoing) Text(message.content) else AiReplyText(state, message)
+                if (!outgoing) {
+                    AiSearchSteps(
+                        searches = message.searches,
+                        color = LocalContentColor.current.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
                 if (pending != null) {
                     val busy = message.block != null
                     Text(
