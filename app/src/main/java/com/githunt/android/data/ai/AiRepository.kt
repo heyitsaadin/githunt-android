@@ -75,6 +75,16 @@ data class AiSearchResponse(
     val reply: String = "",
     val repos: List<kotlinx.serialization.json.JsonElement> = emptyList(),
     val searched: Boolean = false,
+    /** One entry per GitHub search the AI ran to get this reply, in order. */
+    val searches: List<AiSearchStep> = emptyList(),
+)
+
+/** One GitHub search the AI ran: the keywords it used and how many repos came back. */
+@Serializable
+data class AiSearchStep(
+    val q: String = "",
+    val count: Int = 0,
+    val failed: Boolean = false,
 )
 
 class AiRepository(

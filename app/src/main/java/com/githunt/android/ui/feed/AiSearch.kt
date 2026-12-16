@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.githunt.android.GitHuntApp
 import com.githunt.android.data.ai.AiChatMessage
 import com.githunt.android.data.ai.AiRepository
+import com.githunt.android.data.ai.AiSearchStep
 import com.githunt.android.data.feed.RepoItem
 import com.githunt.android.data.feed.toRepoItemOrNull
 import com.githunt.android.data.net.ApiResult
@@ -112,7 +113,40 @@ data class AiMessage(
     val block: AiSearchBlock? = null,
     /** True while this reply is still typing in; cleared once it has finished. */
     val animate: Boolean = false,
+    /** The GitHub searches the AI ran to write this reply, shown under it. */
+    val searches: List<AiSearchStep> = emptyList(),
 )
+
+/**
+ * What the AI did to get its answer: one line per GitHub search it ran, e.g.
+ * Searched GitHub for "cpp game" . 8 repos. [color] is passed in so it fits whichever bubble it is in.
+ */
+@Composable
+fun AiSearchSteps(searches: List<AiSearchStep>, color: Color, modifier: Modifier = Modifier) {
+    if (searches.isEmpty()) return
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        searches.forEach { step ->
+            val outcome = when {
+                step.failed -> "failed"
+                step.count == 0 -> "no repos"
+                step.count == 1 -> "1 repo"
+                else -> "${step.count} repos"
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                PathIcon(pathData = CardIcons.Search, tint = color, iconSize = 12.dp, strokeWidth = 1.8f)
+                Text(
+                    text = "Searched GitHub for \u201C${step.q}\u201D \u00B7 $outcome",
+                    fontFamily = LocalGhMono.current,
+                    fontSize = 12.sp,
+                    color = color,
+                )
+            }
+        }
+    }
+}
 
 /**
  * The Home AI search box, like the website's. Each message goes to /api/ai-search, which reads
@@ -204,6 +238,7 @@ class AiSearchState(
                                 query = text,
                                 block = AiSearchBlock(items = cards),
                                 animate = true,
+                                searches = reply.searches,
                             ),
                         )
                         loading = false
@@ -349,6 +384,11 @@ fun AiSearchPanel(state: AiSearchState, modifier: Modifier = Modifier) {
                                 animate = m.animate,
                                 onAnimationDone = { state.finishAnimation(m.id) },
                             ) {
+                                AiSearchSteps(
+                                    searches = m.searches,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                    modifier = Modifier.padding(top = 8.dp),
+                                )
                                 if (pending != null) {
                                     val busy = m.block != null
                                     Text(
