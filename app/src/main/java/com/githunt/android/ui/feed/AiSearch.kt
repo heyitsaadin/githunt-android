@@ -384,6 +384,11 @@ fun AiSearchPanel(state: AiSearchState, modifier: Modifier = Modifier) {
                                 animate = m.animate,
                                 onAnimationDone = { state.finishAnimation(m.id) },
                             ) {
+                                AiSearchSteps(
+                                    searches = m.searches,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                    modifier = Modifier.padding(top = 8.dp),
+                                )
                                 if (pending != null) {
                                     val busy = m.block != null
                                     Text(
