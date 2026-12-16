@@ -132,15 +132,25 @@ fun AiSearchSteps(searches: List<AiSearchStep>, color: Color, modifier: Modifier
                 step.count == 1 -> "1 repo"
                 else -> "${step.count} repos"
             }
+            // Top-aligned with a fixed line height: the theme's own line height is much taller
+            // than 12sp text, so centring the icon in it left the icon sitting above the words
+            // (and halfway down the block when a long query wraps).
             Row(
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                PathIcon(pathData = CardIcons.Search, tint = color, iconSize = 12.dp, strokeWidth = 1.8f)
+                PathIcon(
+                    pathData = CardIcons.Search,
+                    tint = color,
+                    iconSize = 12.dp,
+                    strokeWidth = 1.8f,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
                 Text(
                     text = "Searched GitHub for \u201C${step.q}\u201D \u00B7 $outcome",
                     fontFamily = LocalGhMono.current,
                     fontSize = 12.sp,
+                    lineHeight = 16.sp,
                     color = color,
                 )
             }
