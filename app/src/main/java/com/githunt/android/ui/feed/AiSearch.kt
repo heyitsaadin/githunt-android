@@ -238,6 +238,7 @@ class AiSearchState(
                                 query = text,
                                 block = AiSearchBlock(items = cards),
                                 animate = true,
+                                searches = reply.searches,
                             ),
                         )
                         loading = false
